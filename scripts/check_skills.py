@@ -28,6 +28,7 @@ ALLOWED_HOSTS = {
     "github.com", "t.me",
     "img.shields.io",  # README badges
     "claude.ai",       # our Claude connectors directory listing
+    "hol.org",         # our verified HOL registry listing (README badge)
     "semver.org",      # versioning spec cited in CHANGELOG
     "example.com", "docs.example.com",
 }

@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Codex-Compatible-111827" alt="Codex compatible">
   <img src="https://img.shields.io/badge/License-MIT-22C55E.svg" alt="MIT License">
   <img src="https://img.shields.io/github/stars/publora/skills?style=social" alt="GitHub stars">
+  <a href="https://hol.org/registry/plugins/publora%2Fpublora-skills?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=publora%2Fpublora-skills&ref=plugin-author-15f46feb"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dpublora%252Fpublora-skills%26metric%3Drelease" alt="HOL Guard"></a>
 </p>
 
 **Official skills from the Publora team.** Nine `SKILL.md` files that teach Claude Code, Codex, Cursor, OpenCode, OpenClaw or any skills-aware agent how to publish and schedule posts on LinkedIn, X, Instagram, Threads, TikTok, YouTube, Facebook, Bluesky, Mastodon and Telegram through the [Publora MCP server](https://docs.publora.com/mcp/client-setup).
