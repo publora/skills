@@ -16,8 +16,7 @@ Create and schedule posts to Bluesky using the Publora MCP server. Supports text
 1. **Create account** at [publora.com/register](https://publora.com/register) (free)
 2. **Generate app password** in Bluesky Settings > App Passwords (NOT your main password)
 3. **Connect Bluesky** in [Publora Dashboard](https://app.publora.com/dashboard) using your handle + app password
-4. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
-5. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
+4. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
    - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
@@ -26,40 +25,9 @@ Create and schedule posts to Bluesky using the Publora MCP server. Supports text
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-   - **Agents without OAuth:** send the API key as `Authorization: Bearer sk_YOUR_API_KEY`:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
-  --header "Authorization: Bearer sk_YOUR_API_KEY"
-```
-
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
-### REST API Fallback
-
-If the MCP server is unavailable or returns errors, use the REST API directly:
-
-**Base URL:** `https://api.publora.com/api/v1`
-
-**Authentication:** Use `x-publora-key` header (NOT `Authorization: Bearer`):
-
-```bash
-# Get your connected platforms
-curl -X GET "https://api.publora.com/api/v1/platform-connections" \
-  -H "x-publora-key: sk_your_api_key"
-
-# Create a post
-curl -X POST "https://api.publora.com/api/v1/create-post" \
-  -H "x-publora-key: sk_your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platforms": ["bluesky-did:plc:abc123xyz"],
-    "content": "Your post content here",
-    "scheduledTime": "2026-03-25T10:00:00Z"
-  }'
-```
-
-**Platform ID Format:** `bluesky-{did}` where `{did}` is from `/platform-connections` response.
+**Platform ID Format:** `bluesky-{did}` where `{did}` comes from `list_connections`.
 
 Example IDs: `bluesky-did:plc:abc123xyz`, `bluesky-did:plc:def456uvw`
 
@@ -183,7 +151,6 @@ Schedule this for tomorrow at 10 AM:
    ignored. `platformSettings` is no help either, since Bluesky is rejected there with
    `400 PLATFORM_SETTING_UNKNOWN`. Post the image, then add alt text in the Bluesky app.
    Do not tell the user their alt text was published.
-
 
 1. **App password required**: You must use a Bluesky app password, NOT your main account password. Generate one at Settings > App Passwords.
 

@@ -21,7 +21,7 @@ Create drafts and schedule posts through your agent. One integration instead of 
 
 **Using Claude?** Install from the connectors directory — no API key, no config: [claude.ai/directory/publora](https://claude.ai/directory/publora)
 
-For every other agent, connect as below. Clients that cannot sign in through the browser need an API key from [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api).
+For every other agent, connect as below.
 
 | Client | How |
 |---|---|
@@ -29,33 +29,9 @@ For every other agent, connect as below. Clients that cannot sign in through the
 | **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed |
 | **Claude Code** (plugin) | `/plugin marketplace add publora/skills` |
 | **Claude Desktop** | Install from the directory like the web app; no config file ([details](https://docs.publora.com/mcp/client-setup)) |
-| **Any agent** (skills CLI) | `npx skills add publora/skills` |
 | **Codex** | add `publora/skills` as a marketplace, then install the `publora-skills` plugin |
 | **Cursor** | Settings, MCP, add `https://mcp.publora.com` ([guide](https://docs.publora.com/guides/cursor-ai)) |
 | **OpenClaw** | [docs.publora.com/mcp/openclaw](https://docs.publora.com/mcp/openclaw) |
-| **OpenCode** | add the server to `opencode.json`, run `opencode mcp auth publora`, then `npx skills add publora/skills -a opencode` ([steps](#opencode)) |
-
-### OpenCode
-
-1. Add the Publora server to `opencode.json` in your project:
-
-   ```json
-   {
-     "mcp": {
-       "publora": {
-         "type": "remote",
-         "url": "https://mcp.publora.com"
-       }
-     }
-   }
-   ```
-
-2. Sign in to Publora with OAuth: `opencode mcp auth publora`. No API key needed.
-3. Run `npx skills add publora/skills -a opencode` from the project directory.
-   When prompted, choose **Select All**, then **Project**, and confirm. OpenCode
-   finds all nine skills in `.agents/skills/`.
-
-Restart OpenCode after these steps; it reads its config and skills at startup.
 
 ### Existing Claude Code connections
 
@@ -84,7 +60,7 @@ The free Starter plan covers every platform except X. Current limits and pricing
 | Skill | Use it when | It never |
 |---|---|---|
 | [`linkedin-post`](./skills/linkedin-post/SKILL.md) | the user wants a LinkedIn post, a multi-image grid, a PDF document or an @mention | builds a swipeable carousel, which the API reserves for sponsored content |
-| [`linkedin-analytics`](./skills/linkedin-analytics/SKILL.md) | the user asks how a post or the account performed, or wants to react, comment or reshare | calls an MCP tool for LinkedIn statistics, which are REST only |
+| [`linkedin-analytics`](./skills/linkedin-analytics/SKILL.md) | the user asks how a post or the account performed, or wants to react, comment or reshare | calls an MCP tool for LinkedIn statistics: the server has none |
 | [`x-post`](./skills/x-post/SKILL.md) | the user wants a tweet or a thread auto-split past 280 characters | works on the free plan, since X API costs are passed through |
 | [`threads-post`](./skills/threads-post/SKILL.md) | the user wants a Threads post, a multi-part chain or an image carousel | splits content over 500 characters into a connected chain of replies; `---` lines set the breaks |
 | [`instagram-post`](./skills/instagram-post/SKILL.md) | the user has a JPEG, a carousel, a Reel or a Story and a Business account | sends PNG, or posts text with no media |
@@ -158,17 +134,6 @@ account, so some of its tools change things outside the chat:
   matching role on the Company account.
 - **Payments.** None of the tools make payments.
 
-## REST fallback
-
-Every MCP tool has a REST twin at `https://api.publora.com/api/v1`, authenticated with the `x-publora-key` header rather than a bearer token. Some things are REST only, including LinkedIn statistics. The per-platform `platformSettings` block that controls Instagram video type, TikTok privacy, YouTube visibility, Telegram delivery flags and Threads reply control works over both: the MCP `create_post` and `update_post` tools accept it too.
-
-```bash
-curl -X GET "https://api.publora.com/api/v1/platform-connections" \
-  -H "x-publora-key: sk_your_api_key"
-```
-
-Full reference: [docs.publora.com](https://docs.publora.com).
-
 ## FAQ
 
 **Does X work on the free plan?**
@@ -187,7 +152,8 @@ Instagram's Graph API takes JPEG only, requires a Business account, and refuses 
 Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platformSettings` on a draft or scheduled post, so a typo no longer means deleting and recreating.
 
 **How do I update these skills?**
-Run `npx skills add publora/skills` again. What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
+Update the plugin from the marketplace you installed it from.
+What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing
 

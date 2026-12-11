@@ -15,8 +15,7 @@ Create and schedule LinkedIn posts using the Publora MCP server. Supports text p
 
 1. **Create account** at [publora.com/register](https://publora.com/register) (free)
 2. **Connect LinkedIn** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
-3. **Get an API key** at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api), only if your agent cannot sign in with OAuth or you will use the REST API fallback below
-4. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
+3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
    - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
@@ -25,40 +24,9 @@ Create and schedule LinkedIn posts using the Publora MCP server. Supports text p
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-   - **Agents without OAuth:** send the API key as `Authorization: Bearer sk_YOUR_API_KEY`:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
-  --header "Authorization: Bearer sk_YOUR_API_KEY"
-```
-
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
-### REST API Fallback
-
-If the MCP server is unavailable or returns errors, use the REST API directly:
-
-**Base URL:** `https://api.publora.com/api/v1`
-
-**Authentication:** Use `x-publora-key` header (NOT `Authorization: Bearer`):
-
-```bash
-# Get your connected platforms
-curl -X GET "https://api.publora.com/api/v1/platform-connections" \
-  -H "x-publora-key: sk_your_api_key"
-
-# Create a post
-curl -X POST "https://api.publora.com/api/v1/create-post" \
-  -H "x-publora-key: sk_your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "platforms": ["linkedin-Tz9W5i6ZYG"],
-    "content": "Your post content here",
-    "scheduledTime": "2026-03-25T10:00:00Z"
-  }'
-```
-
-**Platform ID Format:** `linkedin-{id}` where `{id}` is from `/platform-connections` response.
+**Platform ID Format:** `linkedin-{id}` where `{id}` comes from `list_connections`.
 
 Example IDs: `linkedin-Tz9W5i6ZYG`, `linkedin-abc123xyz`
 
@@ -179,4 +147,3 @@ This is the best way to share multi-page carousel-like content.
 | "MEDIA_ASSET_PROCESSING_FAILED" | File too large or wrong format | Check: images < 5 MB, videos < 500 MB MP4 |
 | "Rate limited" (429) | Too many API calls | Wait and retry with backoff |
 | "Cannot mix media types" | Images + video in same post | Use only one media type per post |
-| MCP unavailable | Server issue | Use REST API fallback (see above) |

@@ -16,6 +16,22 @@ corrected fact.
 
 ### Fixed
 
+- **The Claude plugin package now signs in only through OAuth.** The Claude
+  directory sends any plugin that signs in with a key, calls other endpoints
+  or runs a package to a person first. The package under
+  `.claude-marketplace/publora-skills/` therefore leaves out the API-key setup,
+  the REST fallback with `curl`, and the `npx` install lines. Everything else
+  goes through the bundled server at `https://mcp.publora.com/mcp`. LinkedIn
+  statistics are REST only, so in that package `linkedin-analytics` keeps
+  reactions, comments, reshares and @mentions and points to the Publora
+  Dashboard for statistics. The root skills and the Codex package keep
+  everything. `scripts/sync_plugin_packages.py` applies `claude-package`
+  markers in the root Markdown and fails if a key header, `curl`, `npx` or the
+  REST host is left in the Claude package.
+- **`platformSettings` is not REST only.** Headings and notes that said
+  "via REST API" for Instagram Stories, TikTok, Telegram and Threads settings
+  now just name `platformSettings`, which the MCP `create_post` and
+  `update_post` tools accept too.
 - **The Claude directory refused the plugin package.** Its check needs the
   README to say in plain words what the server's tools can do. The README now has
   a [What the server's tools can do](README.md#what-the-servers-tools-can-do)
