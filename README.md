@@ -30,7 +30,7 @@ Clients that cannot sign in through the browser need an API key from
 | Client | How |
 |---|---|
 | **Claude** (web, desktop, mobile) | [claude.ai/directory/publora](https://claude.ai/directory/publora), select Connect. OAuth, no key |
-| **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed | <!-- claude-package:omit-line -->
+| **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed <!-- claude-package:omit-line --> |
 | **Claude Code** (plugin) | `/plugin marketplace add publora/skills` |
 | **Claude Desktop** | Install from the directory like the web app; no config file ([details](https://docs.publora.com/mcp/client-setup)) |
 | **Any agent** (skills CLI) | `npx skills add publora/skills` <!-- claude-package:omit-line --> |
