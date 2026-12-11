@@ -8,6 +8,21 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-11
+
+### Fixed
+
+- **The Claude package still carried an image.** The directory refused d4824b6
+  for the same reason as 00aef00 ("Images or fonts that can't be checked"), and
+  the only image it listed was the manifest icon, `.claude-plugin/icon.png`.
+  The Claude package now ships no image at all:
+  `.claude-plugin/icon.png` stays in the root, and the sync drops it and the
+  `icon` key from the package's `plugin.json`. The directory listing shows the
+  icon uploaded in its portal instead. `scripts/sync_plugin_packages.py` now
+  fails if the Claude package holds anything besides Markdown, JSON and
+  `LICENSE`, a symlink, or a file whose name says text but whose bytes are not
+  (JSON must also parse).
+
 ## [1.1.3] - 2026-12-11
 
 ### Fixed
