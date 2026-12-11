@@ -8,6 +8,19 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-11
+
+### Fixed
+
+- **The Claude package carried images it does not need.** The Claude directory
+  refused 00aef00: "Remove the images and fonts the plugin doesn't need". The
+  package now ships only `.claude-plugin/icon.png`, the icon `plugin.json`
+  points at. `assets/` (the Codex composer icon and the README banner) stays in
+  the root and the Codex package. The banner and the shields.io badges are
+  marked out of the Claude README, so it loads no image at all.
+  `scripts/sync_plugin_packages.py` fails if the Claude package holds anything
+  besides Markdown, JSON, `LICENSE` and that icon.
+
 ## [1.1.2] - 2026-12-11
 
 ### Added
