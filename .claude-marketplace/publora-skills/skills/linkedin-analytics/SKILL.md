@@ -110,7 +110,7 @@ React with PRAISE to my colleague's post about their promotion (urn:li:share:123
 
 1. **URN formats**: Reactions and comments accept `urn:li:activity:<id>`, `urn:li:share:<id>` or `urn:li:ugcPost:<id>`. From a post URL, keep its activity id as `urn:li:activity:<id>`; never swap the prefix by hand. A reshare `parent` needs a share or ugcPost URN: use the `postedId` from `get_post`.
 
-2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
+2. **Daily limits**: Publora gives comments and reactions separate daily budgets that reset at 00:00 UTC. Every sent attempt counts, failed ones too. On `429 LINKEDIN_DAILY_LIMIT_REACHED`, stop and wait until the returned `retryAt`; do not retry in a loop.
 
 ## Troubleshooting
 
@@ -118,5 +118,5 @@ React with PRAISE to my colleague's post about their promotion (urn:li:share:123
 |-------|-------|----------|
 | "Platform ID not found" | Invalid connection ID | Run `list_connections` to get valid IDs |
 | "Post not found" | Wrong or hand-converted URN | Use the `postedId` from `get_post`, or the activity URN from the post URL unchanged |
-| 429 Too Many Requests | Rate limited | Wait and retry with exponential backoff |
+| 429 `LINKEDIN_DAILY_LIMIT_REACHED` | Daily comment or reaction budget used up | Wait until `retryAt`; retrying sooner spends more of the budget |
 | "message cannot exceed 1250 characters" | Comment too long | Shorten comment to under 1,250 chars |

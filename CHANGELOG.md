@@ -8,6 +8,8 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-11
+
 ### Added
 
 - **OpenCode setup in the README.** A row in the Install table and an
@@ -43,7 +45,9 @@ corrected fact.
   `platformId` and needs a paid plan. The Threads key is
   `platformSettings.threads.replyControl`. `post_stats` and `profile_stats`
   cover Instagram, Threads, YouTube, Mastodon and Bluesky and need a plan with
-  analytics.
+  analytics. LinkedIn comments and reactions have daily budgets that count
+  failed attempts, so `linkedin-analytics` now says to wait for `retryAt` on
+  `LINKEDIN_DAILY_LIMIT_REACHED` instead of retrying with backoff.
 - **`platformSettings` is not REST only.** Headings and notes that said
   "via REST API" for Instagram Stories, TikTok, Telegram and Threads settings
   now just name `platformSettings`, which the MCP `create_post` and
