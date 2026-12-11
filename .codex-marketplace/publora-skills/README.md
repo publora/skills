@@ -21,7 +21,9 @@ Create drafts and schedule posts through your agent. One integration instead of 
 
 **Using Claude?** Install from the connectors directory — no API key, no config: [claude.ai/directory/publora](https://claude.ai/directory/publora)
 
-For every other agent, connect as below. Clients that cannot sign in through the browser need an API key from [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api).
+For every other agent, connect as below.
+Clients that cannot sign in through the browser need an API key from
+[app.publora.com/dashboard/api](https://app.publora.com/dashboard/api).
 
 | Client | How |
 |---|---|
@@ -84,7 +86,7 @@ The free Starter plan covers every platform except X. Current limits and pricing
 | Skill | Use it when | It never |
 |---|---|---|
 | [`linkedin-post`](./skills/linkedin-post/SKILL.md) | the user wants a LinkedIn post, a multi-image grid, a PDF document or an @mention | builds a swipeable carousel, which the API reserves for sponsored content |
-| [`linkedin-analytics`](./skills/linkedin-analytics/SKILL.md) | the user asks how a post or the account performed, or wants to react, comment or reshare | calls an MCP tool for LinkedIn statistics, which are REST only |
+| [`linkedin-analytics`](./skills/linkedin-analytics/SKILL.md) | the user asks how a post or the account performed, or wants to react, comment or reshare | calls an MCP tool for LinkedIn statistics: the server has none |
 | [`x-post`](./skills/x-post/SKILL.md) | the user wants a tweet or a thread auto-split past 280 characters | works on the free plan, since X API costs are passed through |
 | [`threads-post`](./skills/threads-post/SKILL.md) | the user wants a Threads post, a multi-part chain or an image carousel | splits content over 500 characters into a connected chain of replies; `---` lines set the breaks |
 | [`instagram-post`](./skills/instagram-post/SKILL.md) | the user has a JPEG, a carousel, a Reel or a Story and a Business account | sends PNG, or posts text with no media |
@@ -103,7 +105,7 @@ The MCP server exposes **21 tools**:
 
 **Account and connections** `account_context`, `list_connections`
 
-**Engagement counts** `post_stats`, `profile_stats` — Mastodon and Bluesky only, on plans with analytics
+**Engagement counts** `post_stats`, `profile_stats` — Instagram, Threads, YouTube, Mastodon and Bluesky, on plans with analytics
 
 **LinkedIn engagement** `linkedin_create_reaction`, `linkedin_delete_reaction`, `linkedin_create_comment`, `linkedin_delete_comment`, `linkedin_create_reshare`, `linkedin_list_mentionables`, `linkedin_company_lookup`
 
@@ -175,7 +177,7 @@ Full reference: [docs.publora.com](https://docs.publora.com).
 No. X requires a paid plan because the X API bills per call. Every other platform works on the free Starter plan.
 
 **Can I post a swipeable carousel to LinkedIn?**
-Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, upload a PDF document instead.
+Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, attach a PDF document in the Publora editor instead.
 
 **Why did my TikTok video publish as private?**
 TikTok forces `SELF_ONLY` for apps that have not passed its audit, whatever `viewerSetting` you send. Ask Publora support about the audited app.
@@ -187,11 +189,12 @@ Instagram's Graph API takes JPEG only, requires a Business account, and refuses 
 Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platformSettings` on a draft or scheduled post, so a typo no longer means deleting and recreating.
 
 **How do I update these skills?**
-Run `npx skills add publora/skills` again. What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
+Run `npx skills add publora/skills` again.
+What changed is listed in [CHANGELOG.md](https://github.com/publora/skills/blob/main/CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
+Read [CONTRIBUTING.md](https://github.com/publora/skills/blob/main/CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
 
 ## Related
 

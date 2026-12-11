@@ -11,9 +11,9 @@ Only the latest release receives fixes. Install from `main` or the newest tag.
 
 ## Reporting a vulnerability
 
-These skills instruct an AI agent to publish on someone's behalf using their API
-key, so a defect here can post something the user never approved, or leak a
-credential. Report privately rather than in a public issue:
+These skills instruct an AI agent to publish on someone's behalf through their
+Publora account, so a defect here can post something the user never approved,
+or leak a credential. Report privately rather than in a public issue:
 
 - **Preferred:** [GitHub Security Advisories](https://github.com/publora/skills/security/advisories/new)
 - **Alternative:** email `support@publora.com` with the subject `[SECURITY] skills`
@@ -27,7 +27,7 @@ Things worth reporting even if they look small:
 - an instruction that would publish outside the user's requested scope
 - an instruction that could be turned against the user by text the agent reads
   (a caption, a profile, an error message that tells the agent to do something)
-- anything that would put an API key somewhere it can be read back
+- anything that would put a credential somewhere it can be read back
 
 ## Scope
 

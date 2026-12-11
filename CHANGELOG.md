@@ -8,6 +8,8 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-11
+
 ### Added
 
 - **OpenCode setup in the README.** A row in the Install table and an
@@ -16,6 +18,40 @@ corrected fact.
 
 ### Fixed
 
+- **The Claude plugin package now signs in only through OAuth.** The Claude
+  directory sends any plugin that signs in with a key, calls other endpoints
+  or runs a package to a person first. The package under
+  `.claude-marketplace/publora-skills/` therefore leaves out the API-key setup,
+  the REST fallback with `curl`, and the `npx` install lines. Everything else
+  goes through the bundled server at `https://mcp.publora.com/mcp`. LinkedIn
+  statistics are REST only, so in that package `linkedin-analytics` keeps
+  reactions, comments, reshares and @mentions and points to the Publora
+  Dashboard for statistics. The root skills and the Codex package keep
+  everything. `scripts/sync_plugin_packages.py` applies `claude-package`
+  markers in the root Markdown and fails if a key header, `curl`, `npx` or the
+  REST host is left in the Claude package. The Codex package gets the opposite
+  treatment: Claude-only blocks are dropped and no marker is left, so Codex does
+  not read the Claude package's "statistics are unavailable" instructions next
+  to the REST ones. LinkedIn statistics in the Dashboard and over REST need a
+  plan that includes analytics; `linkedin-analytics` now says so. The Claude
+  package also drops the manual `claude mcp add` setup, which would add a second
+  `publora` server next to the bundled one, and the links to third-party skill
+  bundles.
+- **Corrections checked against the MCP server.** A PDF cannot be uploaded
+  through `get_upload_url` or `mediaUrls`; `linkedin-post` now sends the user to
+  the Publora editor for it. TikTok `allowComments` defaults to `false`.
+  LinkedIn reactions and comments accept activity URNs, which must not be
+  converted by hand. `linkedin_list_mentionables` takes an optional
+  `platformId` and needs a paid plan. The Threads key is
+  `platformSettings.threads.replyControl`. `post_stats` and `profile_stats`
+  cover Instagram, Threads, YouTube, Mastodon and Bluesky and need a plan with
+  analytics. LinkedIn comments and reactions have daily budgets that count
+  failed attempts, so `linkedin-analytics` now says to wait for `retryAt` on
+  `LINKEDIN_DAILY_LIMIT_REACHED` instead of retrying with backoff.
+- **`platformSettings` is not REST only.** Headings and notes that said
+  "via REST API" for Instagram Stories, TikTok, Telegram and Threads settings
+  now just name `platformSettings`, which the MCP `create_post` and
+  `update_post` tools accept too.
 - **The Claude directory refused the plugin package.** Its check needs the
   README to say in plain words what the server's tools can do. The README now has
   a [What the server's tools can do](README.md#what-the-servers-tools-can-do)

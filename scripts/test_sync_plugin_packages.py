@@ -1,0 +1,122 @@
+"""The Claude package drops the parts marked for other agents."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from sync_plugin_packages import FORBIDDEN, MarkerError, finish_claude, for_claude, for_codex
+
+
+class ClaudePackageTests(unittest.TestCase):
+    def test_omit_block_and_line_are_dropped(self):
+        text = (
+            "Keep this.\n\n"
+            "<!-- claude-package:omit -->\n"
+            "Use the API key.\n"
+            "<!-- /claude-package:omit -->\n\n"
+            "Drop this line <!-- claude-package:omit-line -->\n"
+            "Keep that.\n"
+        )
+        self.assertEqual(for_claude(text, "t"), "Keep this.\n\nKeep that.\n")
+
+    def test_only_block_is_revealed(self):
+        text = "A\n<!-- claude-package:only\nIn Claude only.\n-->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\nIn Claude only.\nB\n")
+
+    def test_only_block_opening_may_carry_a_note(self):
+        text = "A\n<!-- claude-package:only (ignore this block elsewhere)\nIn Claude only.\n-->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\nIn Claude only.\nB\n")
+
+    def test_blank_lines_inside_code_are_kept(self):
+        text = "```\nx\n\n\ny\n```\n"
+        self.assertEqual(for_claude(text, "t"), text)
+
+    def test_unclosed_block_fails(self):
+        with self.assertRaises(MarkerError):
+            for_claude("<!-- claude-package:omit -->\nx\n", "t")
+
+    def test_stray_close_fails(self):
+        with self.assertRaises(MarkerError):
+            for_claude("x\n<!-- /claude-package:omit -->\n", "t")
+
+    def test_misspelled_marker_fails(self):
+        with self.assertRaises(MarkerError):
+            for_claude("<!-- claude-package:omitt -->\n", "t")
+
+    def test_marker_inside_code_fence_is_text(self):
+        text = "```md\n<!-- claude-package:omit -->\n```\n"
+        self.assertEqual(for_claude(text, "t"), text)
+
+    def test_marker_inside_tilde_fence_is_text(self):
+        text = "~~~md\n<!-- claude-package:omit -->\n~~~\n"
+        self.assertEqual(for_claude(text, "t"), text)
+        self.assertEqual(for_codex(text, "t"), text)
+
+    def test_shorter_fence_inside_longer_fence_is_text(self):
+        text = "````md\n```python\n<!-- claude-package:omit -->\nx\n<!-- /claude-package:omit -->\n```\n````\n"
+        self.assertEqual(for_claude(text, "t"), text)
+        self.assertEqual(for_codex(text, "t"), text)
+
+    def test_code_inside_only_block_is_revealed(self):
+        text = "A\n<!-- claude-package:only\n```bash\necho hi\n```\n-->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\n```bash\necho hi\n```\nB\n")
+        self.assertEqual(for_codex(text, "t"), "A\nB\n")
+
+    def test_comment_end_inside_fence_in_only_block_fails(self):
+        with self.assertRaises(MarkerError):
+            for_claude("<!-- claude-package:only\n~~~\na --> b\n~~~\n-->\n", "t")
+
+    def test_code_fence_inside_omit_block_is_dropped(self):
+        text = "A\n<!-- claude-package:omit -->\n```bash\ncurl x\n```\n<!-- /claude-package:omit -->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\nB\n")
+
+    def test_nested_markers_fail(self):
+        for text in (
+            "<!-- claude-package:omit -->\n<!-- claude-package:only\nx\n-->\n<!-- /claude-package:omit -->\n",
+            "<!-- claude-package:only\n<!-- claude-package:omit -->\n-->\n",
+            "<!-- claude-package:only\nsee <!-- note --> here\n-->\n",
+        ):
+            with self.assertRaises(MarkerError, msg=text):
+                for_claude(text, "t")
+
+    def test_crlf_and_trailing_spaces(self):
+        text = "A\r\n<!-- claude-package:omit -->  \r\nx\r\n  <!-- /claude-package:omit -->\r\nB\r\n"
+        self.assertEqual(for_claude(text, "t"), "A\nB\n")
+
+    def test_finish_claude_reports_leaks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ok.md").write_text("Sign in with OAuth.\n")
+            (root / "bad.md").write_text("Run `npx skills add publora/skills`.\n")
+            leaks = finish_claude(root)
+        self.assertEqual(len(leaks), 1)
+        self.assertIn("bad.md:1", leaks[0])
+
+    def test_forbidden_patterns(self):
+        for line in ('-H "x-publora-key: sk_your_api_key"', "X-Publora-Key: sk_YOUR_API_KEY", "CURL -X GET", "curl -X GET", "npx skills add",
+                     "https://api.publora.com/api/v1"):
+            self.assertTrue(FORBIDDEN.search(line), line)
+        self.assertFalse(FORBIDDEN.search("sign in with OAuth, no API key needed"))
+
+
+class CodexPackageTests(unittest.TestCase):
+    def test_omitted_parts_stay_and_only_blocks_go(self):
+        text = (
+            "A\n\n"
+            "<!-- claude-package:omit -->\n"
+            "Use the API key.\n"
+            "<!-- /claude-package:omit -->\n"
+            "<!-- claude-package:only (ignore this block elsewhere)\n"
+            "No API key here.\n"
+            "-->\n\n"
+            "| `npx skills add` <!-- claude-package:omit-line --> |\n"
+        )
+        self.assertEqual(for_codex(text, "t"), "A\n\nUse the API key.\n\n| `npx skills add` |\n")
+
+    def test_marker_errors_apply_too(self):
+        with self.assertRaises(MarkerError):
+            for_codex("<!-- claude-package:omit -->\nx\n", "t")
+
+
+if __name__ == "__main__":
+    unittest.main()
