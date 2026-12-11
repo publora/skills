@@ -21,9 +21,14 @@ need. Mark those parts in the root files:
 
     a single line to drop <!-- claude-package:omit-line -->
 
-    <!-- claude-package:only
+    <!-- claude-package:only (optional note, e.g. "ignore this block elsewhere")
     ...shown only in the Claude package...
     -->
+
+The Codex package gets the opposite: omitted parts stay, Claude-only blocks are
+dropped, and no marker is left in either package. Agents read the raw Markdown,
+HTML comments included, so a Claude-only block in a root file should carry the
+note on its opening line.
 
 The script fails if an API-key header, a curl call or an `npx` command is still
 in the Claude package after that.
@@ -73,11 +78,22 @@ class MarkerError(Exception):
 
 
 def for_claude(text: str, where: str) -> str:
-    """Apply the claude-package markers: drop omitted parts, reveal Claude-only ones.
+    """Drop omitted parts and reveal Claude-only ones."""
+    return apply_markers(text, where, claude=True)
+
+
+def for_codex(text: str, where: str) -> str:
+    """Keep omitted parts and drop Claude-only ones."""
+    return apply_markers(text, where, claude=False)
+
+
+def apply_markers(text: str, where: str, claude: bool) -> str:
+    """Apply the claude-package markers and remove them.
 
     Markers are recognised only outside fenced code, so a code sample that shows
     a marker stays as it is.
     """
+    dropped = "omit" if claude else "only"
     out: list[str] = []
     state = None  # None, "omit" or "only"
     fenced = False
@@ -102,14 +118,16 @@ def for_claude(text: str, where: str) -> str:
             elif bare == OMIT_OPEN:
                 state = "omit"
                 continue
-            elif bare == ONLY_OPEN:
+            elif bare == ONLY_OPEN or bare.startswith(ONLY_OPEN + " "):
                 state = "only"
                 continue
             elif OMIT_LINE in line:
-                continue
+                if claude:
+                    continue
+                line = re.sub(r"\s*" + re.escape(OMIT_LINE), "", line).rstrip()
             elif "claude-package:" in line:
                 raise MarkerError(f"{where}:{n}: unknown or misplaced claude-package marker")
-        if state != "omit":
+        if state != dropped:
             out.append(line)
     if fenced:
         raise MarkerError(f"{where}: unclosed code fence")
@@ -138,6 +156,13 @@ def finish_claude(dest: Path) -> list[str]:
     return problems
 
 
+def finish_codex(dest: Path) -> list[str]:
+    for md in sorted(dest.rglob("*.md")):
+        where = str(md.relative_to(ROOT)) if md.is_relative_to(ROOT) else str(md)
+        md.write_text(for_codex(md.read_text(), where))
+    return []
+
+
 def copy(rel: str, dest_root: Path) -> None:
     src, dest = ROOT / rel, dest_root / rel
     if not src.exists():
@@ -159,19 +184,18 @@ def main() -> int:
         print(f"Syncing {name} -> {dest.relative_to(ROOT)}")
         for rel in paths:
             copy(rel, dest)
-        if name == "Claude":
-            try:
-                leaks = finish_claude(dest)
-            except MarkerError as err:
-                print(f"ERROR: {err}", file=sys.stderr)
-                return 1
-            if leaks:
-                print("ERROR: the Claude package still mentions an API key, REST "
-                      "or npx. Wrap these lines in claude-package markers:",
-                      file=sys.stderr)
-                for leak in leaks:
-                    print(f"  {leak}", file=sys.stderr)
-                return 1
+        try:
+            leaks = finish_claude(dest) if name == "Claude" else finish_codex(dest)
+        except MarkerError as err:
+            print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        if leaks:
+            print("ERROR: the Claude package still mentions an API key, REST "
+                  "or npx. Wrap these lines in claude-package markers:",
+                  file=sys.stderr)
+            for leak in leaks:
+                print(f"  {leak}", file=sys.stderr)
+            return 1
         skills = sorted((dest / "skills").glob("*/SKILL.md"))
         print(f"OK: {len(skills)} skills in the {name} package")
     return 0

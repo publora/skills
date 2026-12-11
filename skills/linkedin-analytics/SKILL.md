@@ -8,16 +8,16 @@ description: Analyze LinkedIn performance and manage engagement through Publora.
 <!-- claude-package:omit -->
 Track impressions, engagement and follower growth for your LinkedIn posts and profile, and interact with posts through reactions, comments and reshares. Statistics come from the REST API; reactions, comments, reshares and mention lookups are MCP tools.
 <!-- /claude-package:omit -->
-<!-- claude-package:only
+<!-- claude-package:only (Claude plugin package only; ignore this block elsewhere)
 React to, comment on and reshare LinkedIn posts, and resolve @mentions, with the
 Publora MCP tools. LinkedIn statistics (impressions, reach, follower growth) are
-not available through this plugin: they are shown in the
-[Publora Dashboard](https://app.publora.com/dashboard).
+not available through this plugin: on plans that include analytics they are
+shown in the [Publora Dashboard](https://app.publora.com/dashboard).
 -->
 
 ## Prerequisites
 
-**Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
+**Plans:** Reactions, comments, reshares and @mentions work on the free Starter plan; LinkedIn statistics need a plan that includes analytics. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
 
 ### Getting Started
 
@@ -121,13 +121,13 @@ curl -X POST "https://api.publora.com/api/v1/linkedin-post-statistics" \
   -d '{"platformId": "linkedin-abc123", "postedId": "urn:li:share:7123456789012345678", "queryTypes": "ALL"}'
 ```
 <!-- /claude-package:omit -->
-<!-- claude-package:only
+<!-- claude-package:only (Claude plugin package only; ignore this block elsewhere)
 ## Statistics
 
 LinkedIn statistics are not exposed as MCP tools, so this plugin cannot fetch
 them. When the user asks how a LinkedIn post or account performed, say so and
-point them to the [Publora Dashboard](https://app.publora.com/dashboard), where
-post statistics are shown. Do not ask the user for an API key.
+point them to the [Publora Dashboard](https://app.publora.com/dashboard), which
+shows them on plans that include analytics. Do not ask the user for an API key.
 -->
 
 ## Engagement Tools
@@ -251,27 +251,17 @@ Show my LinkedIn follower growth for the last 30 days. How many new followers di
 - Engagement rate above your baseline
 <!-- /claude-package:omit -->
 
+## Important Notes
+
+1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's `get_post` response for accurate URNs.
+
+2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
+
 <!-- claude-package:omit -->
-## Important Notes
+3. **Analytics delay**: LinkedIn analytics may take up to 24 hours to fully populate. Querying immediately after posting returns partial data.
 
-1. **Analytics delay**: LinkedIn analytics may take up to 24 hours to fully populate. Querying immediately after posting returns partial data.
-
-2. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's `get_post` response for accurate URNs.
-
-3. **Caching**: Analytics responses may be cached. The response includes a `cached` field indicating if data came from cache.
-
-4. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
+4. **Caching**: Analytics responses may be cached. The response includes a `cached` field indicating if data came from cache.
 <!-- /claude-package:omit -->
-<!-- claude-package:only
-## Important Notes
-
-1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires
-   `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's
-   `get_post` response for accurate URNs.
-
-2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour.
-   Implement backoff on 429 errors.
--->
 
 ## Troubleshooting
 

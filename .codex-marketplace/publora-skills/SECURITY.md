@@ -31,7 +31,6 @@ Things worth reporting even if they look small:
 
 ## Scope
 
-<!-- claude-package:omit -->
 **No credentials ship in this repository.** The API key belongs to the user and
 reaches the server through their MCP client configuration or the `x-publora-key`
 header. The CI drift scripts read a dedicated key from environment variables
@@ -49,12 +48,6 @@ which calls MCP `initialize` and `tools/list` and REST
 `GET /api/v1/platform-limits`. It is required to be a Starter key with no connected
 accounts, so that even a leaked value cannot publish anywhere. If you find that
 secret being used for anything else, that is a bug.
-<!-- /claude-package:omit -->
-<!-- claude-package:only
-**No credentials ship in this plugin.** You sign in to Publora with OAuth the
-first time a tool runs, through the Publora MCP server at
-`https://mcp.publora.com/mcp`. The plugin never asks for or stores an API key.
--->
 
 **There is no enforced approval step in this package.** `create_post` without
 `scheduledTime` creates a draft; supplying a valid publication time schedules the

@@ -34,18 +34,15 @@ Create and schedule posts to Telegram channels and groups using the Publora MCP 
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-<!-- claude-package:omit -->
    - **Agents without OAuth:** get an API key at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api) and send it as `Authorization: Bearer sk_YOUR_API_KEY`:
 
 ```bash
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
   --header "Authorization: Bearer sk_YOUR_API_KEY"
 ```
-<!-- /claude-package:omit -->
 
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
-<!-- claude-package:omit -->
 ### REST API Fallback
 
 If the MCP server is unavailable or returns errors, use the REST API directly:
@@ -69,7 +66,6 @@ curl -X POST "https://api.publora.com/api/v1/create-post" \
     "scheduledTime": "2026-03-25T10:00:00Z"
   }'
 ```
-<!-- /claude-package:omit -->
 
 **Platform ID Format:** `telegram-{chat_id}` where `{chat_id}` is the channel/group numeric ID from `list_connections`. A bot connection's chat ID is negative (`-100…`), so the ID has a double dash. Copy it verbatim; never rebuild it.
 
@@ -144,7 +140,7 @@ Telegram-specific options available via `platformSettings.telegram`:
 
 Caption-above-media is **not** settable: `showCaptionAboveMedia` is not an accepted key and sending it returns `400 PLATFORM_SETTING_UNKNOWN`.
 
-Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools as well as over REST. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
+Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
 
 ## Examples
 

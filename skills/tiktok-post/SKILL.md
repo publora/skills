@@ -180,7 +180,7 @@ TikTok has 7 platform-specific settings controlled via `platformSettings`:
 
 **Note:** If `commercialContent` is `true`, at least one of `brandOrganic` or `brandedContent` must also be `true`.
 
-Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools as well as over REST. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
+Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
 
 ## Critical Restrictions
 

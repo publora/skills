@@ -27,7 +27,11 @@ corrected fact.
   Dashboard for statistics. The root skills and the Codex package keep
   everything. `scripts/sync_plugin_packages.py` applies `claude-package`
   markers in the root Markdown and fails if a key header, `curl`, `npx` or the
-  REST host is left in the Claude package.
+  REST host is left in the Claude package. The Codex package gets the opposite
+  treatment: Claude-only blocks are dropped and no marker is left, so Codex does
+  not read the Claude package's "statistics are unavailable" instructions next
+  to the REST ones. LinkedIn statistics in the Dashboard and over REST need a
+  plan that includes analytics; `linkedin-analytics` now says so.
 - **`platformSettings` is not REST only.** Headings and notes that said
   "via REST API" for Instagram Stories, TikTok, Telegram and Threads settings
   now just name `platformSettings`, which the MCP `create_post` and

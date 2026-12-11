@@ -105,7 +105,7 @@ curl -X POST "https://api.publora.com/api/v1/create-post" \
 | `privacy` | `"public"`, `"unlisted"`, `"private"` | `"public"` |
 | `title` | string | Derived from first 70 chars of content |
 
-Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools as well as over REST. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
+Note: `platformSettings` is accepted by the MCP `create_post` and `update_post` tools. The schema is **strict**: a mistyped platform or key is rejected with a validation error rather than silently dropped.
 
 ### YouTube Examples
 

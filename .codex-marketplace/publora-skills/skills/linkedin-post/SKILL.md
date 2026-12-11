@@ -24,18 +24,15 @@ Create and schedule LinkedIn posts using the Publora MCP server. Supports text p
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-<!-- claude-package:omit -->
    - **Agents without OAuth:** get an API key at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api) and send it as `Authorization: Bearer sk_YOUR_API_KEY`:
 
 ```bash
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
   --header "Authorization: Bearer sk_YOUR_API_KEY"
 ```
-<!-- /claude-package:omit -->
 
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
-<!-- claude-package:omit -->
 ### REST API Fallback
 
 If the MCP server is unavailable or returns errors, use the REST API directly:
@@ -59,7 +56,6 @@ curl -X POST "https://api.publora.com/api/v1/create-post" \
     "scheduledTime": "2026-03-25T10:00:00Z"
   }'
 ```
-<!-- /claude-package:omit -->
 
 **Platform ID Format:** `linkedin-{id}` where `{id}` comes from `list_connections`.
 
@@ -182,4 +178,4 @@ This is the best way to share multi-page carousel-like content.
 | "MEDIA_ASSET_PROCESSING_FAILED" | File too large or wrong format | Check: images < 5 MB, videos < 500 MB MP4 |
 | "Rate limited" (429) | Too many API calls | Wait and retry with backoff |
 | "Cannot mix media types" | Images + video in same post | Use only one media type per post |
-| MCP unavailable | Server issue | Use REST API fallback (see above) <!-- claude-package:omit-line --> |
+| MCP unavailable | Server issue | Use REST API fallback (see above) |

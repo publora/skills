@@ -196,7 +196,7 @@ Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platform
 
 **How do I update these skills?**
 Run `npx skills add publora/skills` again. <!-- claude-package:omit-line -->
-<!-- claude-package:only
+<!-- claude-package:only (Claude plugin package only; ignore this block elsewhere)
 Update the plugin from the marketplace you installed it from.
 -->
 What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
@@ -207,7 +207,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The short version: these skills m
 
 ## Related
 
-- [publora/publora-api-docs](https://github.com/publora/publora-api-docs) is the REST and MCP reference these skills follow
+- [publora/publora-api-docs](https://github.com/publora/publora-api-docs) is the REST and MCP reference these skills follow <!-- claude-package:omit-line -->
 - Content-craft bundles built on top of Publora, one per platform: [linkedin-skills](https://github.com/sergebulaev/linkedin-skills), [x-skills](https://github.com/sergebulaev/x-skills), [instagram-skills](https://github.com/sergebulaev/instagram-skills), [threads-skills](https://github.com/sergebulaev/threads-skills), [tiktok-skills](https://github.com/sergebulaev/tiktok-skills), [facebook-skills](https://github.com/sergebulaev/facebook-skills), [youtube-skills](https://github.com/sergebulaev/youtube-skills)
 
 ## License

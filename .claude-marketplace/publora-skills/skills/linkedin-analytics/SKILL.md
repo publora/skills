@@ -7,12 +7,12 @@ description: Analyze LinkedIn performance and manage engagement through Publora.
 
 React to, comment on and reshare LinkedIn posts, and resolve @mentions, with the
 Publora MCP tools. LinkedIn statistics (impressions, reach, follower growth) are
-not available through this plugin: they are shown in the
-[Publora Dashboard](https://app.publora.com/dashboard).
+not available through this plugin: on plans that include analytics they are
+shown in the [Publora Dashboard](https://app.publora.com/dashboard).
 
 ## Prerequisites
 
-**Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
+**Plans:** Reactions, comments, reshares and @mentions work on the free Starter plan; LinkedIn statistics need a plan that includes analytics. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
 
 ### Getting Started
 
@@ -39,8 +39,8 @@ Example IDs: `linkedin-Tz9W5i6ZYG`, `linkedin-abc123xyz`
 
 LinkedIn statistics are not exposed as MCP tools, so this plugin cannot fetch
 them. When the user asks how a LinkedIn post or account performed, say so and
-point them to the [Publora Dashboard](https://app.publora.com/dashboard), where
-post statistics are shown. Do not ask the user for an API key.
+point them to the [Publora Dashboard](https://app.publora.com/dashboard), which
+shows them on plans that include analytics. Do not ask the user for an API key.
 
 ## Engagement Tools
 
@@ -114,12 +114,9 @@ React with PRAISE to my colleague's post about their promotion (urn:li:share:123
 
 ## Important Notes
 
-1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires
-   `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's
-   `get_post` response for accurate URNs.
+1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's `get_post` response for accurate URNs.
 
-2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour.
-   Implement backoff on 429 errors.
+2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
 
 ## Troubleshooting
 

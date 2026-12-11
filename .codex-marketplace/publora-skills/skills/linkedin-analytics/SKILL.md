@@ -5,19 +5,11 @@ description: Analyze LinkedIn performance and manage engagement through Publora.
 
 # LinkedIn Analytics
 
-<!-- claude-package:omit -->
 Track impressions, engagement and follower growth for your LinkedIn posts and profile, and interact with posts through reactions, comments and reshares. Statistics come from the REST API; reactions, comments, reshares and mention lookups are MCP tools.
-<!-- /claude-package:omit -->
-<!-- claude-package:only
-React to, comment on and reshare LinkedIn posts, and resolve @mentions, with the
-Publora MCP tools. LinkedIn statistics (impressions, reach, follower growth) are
-not available through this plugin: they are shown in the
-[Publora Dashboard](https://app.publora.com/dashboard).
--->
 
 ## Prerequisites
 
-**Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
+**Plans:** Reactions, comments, reshares and @mentions work on the free Starter plan; LinkedIn statistics need a plan that includes analytics. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
 
 ### Getting Started
 
@@ -32,18 +24,15 @@ not available through this plugin: they are shown in the
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-<!-- claude-package:omit -->
    - **Agents without OAuth:** get an API key at [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api) and send it as `Authorization: Bearer sk_YOUR_API_KEY`:
 
 ```bash
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp \
   --header "Authorization: Bearer sk_YOUR_API_KEY"
 ```
-<!-- /claude-package:omit -->
 
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
-<!-- claude-package:omit -->
 ### REST API Fallback
 
 If the MCP server is unavailable or returns errors, use the REST API directly:
@@ -76,7 +65,6 @@ curl -X POST "https://api.publora.com/api/v1/linkedin-account-statistics" \
     "queryTypes": "ALL"
   }'
 ```
-<!-- /claude-package:omit -->
 
 **Platform ID Format:** `linkedin-{id}` where `{id}` comes from `list_connections`.
 
@@ -84,7 +72,6 @@ Example IDs: `linkedin-Tz9W5i6ZYG`, `linkedin-abc123xyz`
 
 📖 **Full API documentation:** [docs.publora.com](https://docs.publora.com)
 
-<!-- claude-package:omit -->
 ## Analytics Tools (REST only)
 
 LinkedIn analytics are **not exposed as MCP tools**. The MCP server carries posting, media and LinkedIn engagement tools; statistics live only on the REST API, so call these endpoints directly with the `x-publora-key` header. Asking an agent for an `linkedin_post_stats` MCP tool will fail: there is no such tool.
@@ -120,15 +107,6 @@ curl -X POST "https://api.publora.com/api/v1/linkedin-post-statistics" \
   -H "Content-Type: application/json" \
   -d '{"platformId": "linkedin-abc123", "postedId": "urn:li:share:7123456789012345678", "queryTypes": "ALL"}'
 ```
-<!-- /claude-package:omit -->
-<!-- claude-package:only
-## Statistics
-
-LinkedIn statistics are not exposed as MCP tools, so this plugin cannot fetch
-them. When the user asks how a LinkedIn post or account performed, say so and
-point them to the [Publora Dashboard](https://app.publora.com/dashboard), where
-post statistics are shown. Do not ask the user for an API key.
--->
 
 ## Engagement Tools
 
@@ -195,7 +173,6 @@ Both are optional, and this tool takes no `platformId`: it searches across the a
 
 ## Example Prompts
 
-<!-- claude-package:omit -->
 ### Weekly Performance Review
 ```
 Analyze my LinkedIn performance for the last 7 days.
@@ -210,21 +187,17 @@ Show me:
 ```
 Get detailed stats for my last 5 LinkedIn posts and identify patterns in what content resonates with my audience.
 ```
-<!-- /claude-package:omit -->
 
 ### Engagement Campaign
 ```
 React with PRAISE to my colleague's post about their promotion (urn:li:share:123456) and add a congratulatory comment.
 ```
 
-<!-- claude-package:omit -->
 ### Follower Tracking
 ```
 Show my LinkedIn follower growth for the last 30 days. How many new followers did I gain each week?
 ```
-<!-- /claude-package:omit -->
 
-<!-- claude-package:omit -->
 ## Metrics Reference
 
 | Metric | Description |
@@ -249,29 +222,16 @@ Show my LinkedIn follower growth for the last 30 days. How many new followers di
 - 2x your average impressions
 - Comment-to-reaction ratio above 10%
 - Engagement rate above your baseline
-<!-- /claude-package:omit -->
 
-<!-- claude-package:omit -->
 ## Important Notes
 
-1. **Analytics delay**: LinkedIn analytics may take up to 24 hours to fully populate. Querying immediately after posting returns partial data.
+1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's `get_post` response for accurate URNs.
 
-2. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's `get_post` response for accurate URNs.
+2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
 
-3. **Caching**: Analytics responses may be cached. The response includes a `cached` field indicating if data came from cache.
+3. **Analytics delay**: LinkedIn analytics may take up to 24 hours to fully populate. Querying immediately after posting returns partial data.
 
-4. **Rate limits**: LinkedIn has approximately 200+ API calls per hour. Implement backoff on 429 errors.
-<!-- /claude-package:omit -->
-<!-- claude-package:only
-## Important Notes
-
-1. **URN formats**: LinkedIn URLs use `urn:li:activity:xxx` but the API requires
-   `urn:li:share:xxx` or `urn:li:ugcPost:xxx`. Use the `postedId` from Publora's
-   `get_post` response for accurate URNs.
-
-2. **Rate limits**: LinkedIn has approximately 200+ API calls per hour.
-   Implement backoff on 429 errors.
--->
+4. **Caching**: Analytics responses may be cached. The response includes a `cached` field indicating if data came from cache.
 
 ## Troubleshooting
 

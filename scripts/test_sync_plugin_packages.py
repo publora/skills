@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sync_plugin_packages import FORBIDDEN, MarkerError, finish_claude, for_claude
+from sync_plugin_packages import FORBIDDEN, MarkerError, finish_claude, for_claude, for_codex
 
 
 class ClaudePackageTests(unittest.TestCase):
@@ -21,6 +21,10 @@ class ClaudePackageTests(unittest.TestCase):
 
     def test_only_block_is_revealed(self):
         text = "A\n<!-- claude-package:only\nIn Claude only.\n-->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\nIn Claude only.\nB\n")
+
+    def test_only_block_opening_may_carry_a_note(self):
+        text = "A\n<!-- claude-package:only (ignore this block elsewhere)\nIn Claude only.\n-->\nB\n"
         self.assertEqual(for_claude(text, "t"), "A\nIn Claude only.\nB\n")
 
     def test_blank_lines_inside_code_are_kept(self):
@@ -74,6 +78,25 @@ class ClaudePackageTests(unittest.TestCase):
                      "https://api.publora.com/api/v1"):
             self.assertTrue(FORBIDDEN.search(line), line)
         self.assertFalse(FORBIDDEN.search("sign in with OAuth, no API key needed"))
+
+
+class CodexPackageTests(unittest.TestCase):
+    def test_omitted_parts_stay_and_only_blocks_go(self):
+        text = (
+            "A\n\n"
+            "<!-- claude-package:omit -->\n"
+            "Use the API key.\n"
+            "<!-- /claude-package:omit -->\n"
+            "<!-- claude-package:only (ignore this block elsewhere)\n"
+            "No API key here.\n"
+            "-->\n\n"
+            "| `npx skills add` <!-- claude-package:omit-line --> |\n"
+        )
+        self.assertEqual(for_codex(text, "t"), "A\n\nUse the API key.\n\n| `npx skills add` |\n")
+
+    def test_marker_errors_apply_too(self):
+        with self.assertRaises(MarkerError):
+            for_codex("<!-- claude-package:omit -->\nx\n", "t")
 
 
 if __name__ == "__main__":

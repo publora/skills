@@ -22,10 +22,8 @@ Create drafts and schedule posts through your agent. One integration instead of 
 **Using Claude?** Install from the connectors directory — no API key, no config: [claude.ai/directory/publora](https://claude.ai/directory/publora)
 
 For every other agent, connect as below.
-<!-- claude-package:omit -->
 Clients that cannot sign in through the browser need an API key from
 [app.publora.com/dashboard/api](https://app.publora.com/dashboard/api).
-<!-- /claude-package:omit -->
 
 | Client | How |
 |---|---|
@@ -33,13 +31,12 @@ Clients that cannot sign in through the browser need an API key from
 | **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed |
 | **Claude Code** (plugin) | `/plugin marketplace add publora/skills` |
 | **Claude Desktop** | Install from the directory like the web app; no config file ([details](https://docs.publora.com/mcp/client-setup)) |
-| **Any agent** (skills CLI) | `npx skills add publora/skills` <!-- claude-package:omit-line --> |
+| **Any agent** (skills CLI) | `npx skills add publora/skills` |
 | **Codex** | add `publora/skills` as a marketplace, then install the `publora-skills` plugin |
 | **Cursor** | Settings, MCP, add `https://mcp.publora.com` ([guide](https://docs.publora.com/guides/cursor-ai)) |
 | **OpenClaw** | [docs.publora.com/mcp/openclaw](https://docs.publora.com/mcp/openclaw) |
-| **OpenCode** | add the server to `opencode.json`, run `opencode mcp auth publora`, then `npx skills add publora/skills -a opencode` ([steps](#opencode)) <!-- claude-package:omit-line --> |
+| **OpenCode** | add the server to `opencode.json`, run `opencode mcp auth publora`, then `npx skills add publora/skills -a opencode` ([steps](#opencode)) |
 
-<!-- claude-package:omit -->
 ### OpenCode
 
 1. Add the Publora server to `opencode.json` in your project:
@@ -61,7 +58,6 @@ Clients that cannot sign in through the browser need an API key from
    finds all nine skills in `.agents/skills/`.
 
 Restart OpenCode after these steps; it reads its config and skills at startup.
-<!-- /claude-package:omit -->
 
 ### Existing Claude Code connections
 
@@ -164,7 +160,6 @@ account, so some of its tools change things outside the chat:
   matching role on the Company account.
 - **Payments.** None of the tools make payments.
 
-<!-- claude-package:omit -->
 ## REST fallback
 
 Every MCP tool has a REST twin at `https://api.publora.com/api/v1`, authenticated with the `x-publora-key` header rather than a bearer token. Some things are REST only, including LinkedIn statistics. The per-platform `platformSettings` block that controls Instagram video type, TikTok privacy, YouTube visibility, Telegram delivery flags and Threads reply control works over both: the MCP `create_post` and `update_post` tools accept it too.
@@ -175,7 +170,6 @@ curl -X GET "https://api.publora.com/api/v1/platform-connections" \
 ```
 
 Full reference: [docs.publora.com](https://docs.publora.com).
-<!-- /claude-package:omit -->
 
 ## FAQ
 
@@ -195,10 +189,7 @@ Instagram's Graph API takes JPEG only, requires a Business account, and refuses 
 Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platformSettings` on a draft or scheduled post, so a typo no longer means deleting and recreating.
 
 **How do I update these skills?**
-Run `npx skills add publora/skills` again. <!-- claude-package:omit-line -->
-<!-- claude-package:only
-Update the plugin from the marketplace you installed it from.
--->
+Run `npx skills add publora/skills` again.
 What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing

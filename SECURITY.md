@@ -50,7 +50,7 @@ which calls MCP `initialize` and `tools/list` and REST
 accounts, so that even a leaked value cannot publish anywhere. If you find that
 secret being used for anything else, that is a bug.
 <!-- /claude-package:omit -->
-<!-- claude-package:only
+<!-- claude-package:only (Claude plugin package only; ignore this block elsewhere)
 **No credentials ship in this plugin.** You sign in to Publora with OAuth the
 first time a tool runs, through the Publora MCP server at
 `https://mcp.publora.com/mcp`. The plugin never asks for or stores an API key.
