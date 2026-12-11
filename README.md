@@ -1,6 +1,8 @@
+<!-- claude-package:omit -->
 <p align="center">
   <img src="assets/publora-skills-hero.png" alt="Publora skills: post to ten social networks from Claude Code, Codex, Cursor or OpenClaw through the Publora MCP server" width="900" />
 </p>
+<!-- /claude-package:omit -->
 
 # Publora Skills: post to 10 social networks from your AI agent
 

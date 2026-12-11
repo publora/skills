@@ -2,10 +2,13 @@
 """Regenerate the nested Claude and Codex plugin packages.
 
 Both marketplaces point at a nested plugin directory that holds only what an
-installed plugin ships: manifest, skills, assets and the top-level docs. Repo
+installed plugin ships: manifest, skills, icons and the top-level docs. Repo
 plumbing (`scripts/`, `.github/`, `requirements-dev.txt`) stays out. The Claude
 directory accepts scripts and package lists only from verified organizations,
 so `.claude-marketplace/publora-skills/` is also the folder submitted there.
+The same directory refuses images a plugin does not need, so the Claude package
+carries only its manifest icon: no `assets/`, and the README banner is marked
+out of it.
 
 The repository root stays the source of truth. Do not edit anything under
 `.claude-marketplace/` or `.codex-marketplace/` by hand: both are generated,
@@ -45,7 +48,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SHARED = ["skills", "assets", "README.md", "LICENSE", "SECURITY.md"]
+SHARED = ["skills", "README.md", "LICENSE", "SECURITY.md"]
+
+# What the Claude package may hold: text and manifests, plus the one image
+# plugin.json points at. Anything else (images, fonts, scripts) fails the sync.
+CLAUDE_FILES = {"LICENSE", ".claude-plugin/icon.png"}
+CLAUDE_SUFFIXES = {".md", ".json"}
 
 PACKAGES = {
     "Claude": (
@@ -56,7 +64,8 @@ PACKAGES = {
     ),
     "Codex": (
         ROOT / ".codex-marketplace" / "publora-skills",
-        [".codex-plugin/plugin.json", *SHARED],
+        # assets/icon.png is the Codex composerIcon.
+        [".codex-plugin/plugin.json", "assets", *SHARED],
     ),
 }
 
@@ -160,7 +169,8 @@ def apply_markers(text: str, where: str, claude: bool) -> str:
         if fence is None and not line.strip() and tidy and not tidy[-1].strip():
             continue
         tidy.append(line)
-    return "\n".join(tidy).rstrip("\n") + "\n"
+    # A block dropped from the top of a file leaves a blank first line.
+    return "\n".join(tidy).strip("\n") + "\n"
 
 
 def finish_claude(dest: Path) -> list[str]:
@@ -171,6 +181,10 @@ def finish_claude(dest: Path) -> list[str]:
         for n, line in enumerate(md.read_text().splitlines(), 1):
             if FORBIDDEN.search(line):
                 problems.append(f"{where}:{n}: {line.strip()[:100]}")
+    for f in sorted(dest.rglob("*")):
+        rel = f.relative_to(dest).as_posix()
+        if f.is_file() and rel not in CLAUDE_FILES and f.suffix not in CLAUDE_SUFFIXES:
+            problems.append(f"{rel}: file the Claude package does not need")
     return problems
 
 
@@ -209,7 +223,7 @@ def main() -> int:
             return 1
         if leaks:
             print("ERROR: the Claude package still mentions an API key, REST "
-                  "or npx. Wrap these lines in claude-package markers:",
+                  "or npx, or carries a file it does not need:",
                   file=sys.stderr)
             for leak in leaks:
                 print(f"  {leak}", file=sys.stderr)

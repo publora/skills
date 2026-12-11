@@ -83,6 +83,22 @@ class ClaudePackageTests(unittest.TestCase):
         text = "A\r\n<!-- claude-package:omit -->  \r\nx\r\n  <!-- /claude-package:omit -->\r\nB\r\n"
         self.assertEqual(for_claude(text, "t"), "A\nB\n")
 
+    def test_finish_claude_reports_unneeded_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".claude-plugin").mkdir()
+            (root / ".claude-plugin" / "icon.png").write_bytes(b"png")
+            (root / "assets").mkdir()
+            for name in ("hero.PNG", "banner.avif", "font.woff2", "NOTES.MD"):
+                (root / "assets" / name).write_bytes(b"x")
+            (root / "LICENSE").write_text("MIT\n")
+            (root / "plugin.json").write_text("{}\n")
+            leaks = finish_claude(root)
+        self.assertEqual(leaks, [
+            f"assets/{name}: file the Claude package does not need"
+            for name in ("NOTES.MD", "banner.avif", "font.woff2", "hero.PNG")
+        ])
+
     def test_finish_claude_reports_leaks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -18,6 +18,13 @@ corrected fact.
 
 ### Fixed
 
+- **The Claude package carried images it does not need.** The Claude directory
+  refused 00aef00: "Remove the images and fonts the plugin doesn't need". The
+  package now ships only `.claude-plugin/icon.png`, the icon `plugin.json`
+  points at. `assets/` (the Codex composer icon and the README banner) stays in
+  the root and the Codex package, and the banner is marked out of the Claude
+  README. `scripts/sync_plugin_packages.py` fails if the Claude package holds
+  anything besides Markdown, JSON, `LICENSE` and that icon.
 - **The Claude plugin package now signs in only through OAuth.** The Claude
   directory sends any plugin that signs in with a key, calls other endpoints
   or runs a package to a person first. The package under
