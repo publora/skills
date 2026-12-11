@@ -18,13 +18,6 @@ Upload and schedule videos to TikTok using the Publora MCP server. Supports priv
 3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
-```
-
-   Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
 **Platform ID Format:** `tiktok-{id}` where `{id}` comes from `list_connections`.
 
@@ -101,7 +94,7 @@ TikTok has 7 platform-specific settings controlled via `platformSettings`:
   "platformSettings": {
     "tiktok": {
       "viewerSetting": "PUBLIC_TO_EVERYONE",
-      "allowComments": true,
+      "allowComments": false,
       "allowDuet": false,
       "allowStitch": false,
       "commercialContent": false,
@@ -125,7 +118,7 @@ TikTok has 7 platform-specific settings controlled via `platformSettings`:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `allowComments` | `true` | Whether viewers can comment |
+| `allowComments` | `false` | Whether viewers can comment. Turn on only when the creator asks for it |
 | `allowDuet` | `false` | Whether viewers can create Duets |
 | `allowStitch` | `false` | Whether viewers can Stitch |
 

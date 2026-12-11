@@ -93,8 +93,10 @@ Get a presigned URL to upload media.
 **Parameters:**
 - `postGroupId`: The post ID to attach media to
 - `fileName`: File name (e.g., "chart.png")
-- `contentType`: MIME type (e.g., "image/jpeg", "video/mp4", "application/pdf")
+- `contentType`: MIME type (e.g., "image/jpeg", "video/mp4")
 - `type`: "image" or "video"
+
+A PDF document cannot be uploaded through `get_upload_url` or `mediaUrls`. Create the post as a draft and give the user the `editorUrl` from `get_post` to attach the PDF in the Publora editor.
 
 ### complete_media
 Finalize a file uploaded through `get_upload_url`, after the presigned `PUT` succeeds. Optional, because scheduling also finalizes pending media, but calling it early surfaces format and probe errors before publish. Not needed for media attached with `mediaUrls`.
@@ -134,7 +136,7 @@ Great insights from @{urn:li:person:4986615|Serge Bulaev} at @{urn:li:organizati
 
 3. **No rich text**: LinkedIn API does not support bold, italic, or other formatting. Use plain text or Unicode characters for emphasis.
 
-4. **PDF alternative for carousels**: To share multi-page swipeable content, upload a PDF document instead.
+4. **PDF alternative for carousels**: To share multi-page swipeable content, attach a PDF document in the Publora editor instead.
 
 ## Examples
 
@@ -160,7 +162,7 @@ Note: Images will appear in a grid layout, not as a swipeable carousel.
 ```
 Share our Q4 report as a PDF on LinkedIn with a summary caption.
 ```
-This is the best way to share multi-page carousel-like content.
+This is the best way to share multi-page carousel-like content. Create the draft, then give the user the `editorUrl` from `get_post` to attach the PDF: the MCP upload tools take images and video only.
 
 ## Best Practices
 

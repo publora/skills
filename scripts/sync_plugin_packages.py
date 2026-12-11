@@ -73,8 +73,25 @@ FORBIDDEN = re.compile(
 )
 
 
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+
+
 class MarkerError(Exception):
     pass
+
+
+def next_fence(line: str, fence: str | None) -> str | None:
+    """Return the fence that is open after `line`, or None outside code."""
+    m = FENCE.match(line)
+    if not m:
+        return fence
+    run = m.group(1)
+    if fence is None:
+        return run
+    # Only a run of the same character, at least as long, with nothing after it closes.
+    if run[0] == fence[0] and len(run) >= len(fence) and not line[m.end():].strip():
+        return None
+    return fence
 
 
 def for_claude(text: str, where: str) -> str:
@@ -91,17 +108,19 @@ def apply_markers(text: str, where: str, claude: bool) -> str:
     """Apply the claude-package markers and remove them.
 
     Markers are recognised only outside fenced code, so a code sample that shows
-    a marker stays as it is.
+    a marker stays as it is. An only block is an HTML comment, which the first
+    `-->` ends whatever it is in, so fences are not tracked inside one.
     """
     dropped = "omit" if claude else "only"
     out: list[str] = []
     state = None  # None, "omit" or "only"
-    fenced = False
+    fence = None
     for n, line in enumerate(text.splitlines(), 1):
         bare = line.strip()
-        if bare.startswith("```"):
-            fenced = not fenced
-        elif not fenced:
+        was = fence
+        if state != "only":
+            fence = next_fence(line, fence)
+        if was is None and fence is None:
             if state == "omit":
                 if bare == OMIT_CLOSE:
                     state = None
@@ -129,17 +148,16 @@ def apply_markers(text: str, where: str, claude: bool) -> str:
                 raise MarkerError(f"{where}:{n}: unknown or misplaced claude-package marker")
         if state != dropped:
             out.append(line)
-    if fenced:
+    if fence:
         raise MarkerError(f"{where}: unclosed code fence")
     if state:
         raise MarkerError(f"{where}: unclosed claude-package:{state} block")
     # Dropping a block can leave two blank lines in a row; keep one (outside code).
     tidy: list[str] = []
-    fenced = False
+    fence = None
     for line in out:
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        if not fenced and not line.strip() and tidy and not tidy[-1].strip():
+        fence = next_fence(line, fence)
+        if fence is None and not line.strip() and tidy and not tidy[-1].strip():
             continue
         tidy.append(line)
     return "\n".join(tidy).rstrip("\n") + "\n"

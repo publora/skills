@@ -30,7 +30,7 @@ Clients that cannot sign in through the browser need an API key from
 | Client | How |
 |---|---|
 | **Claude** (web, desktop, mobile) | [claude.ai/directory/publora](https://claude.ai/directory/publora), select Connect. OAuth, no key |
-| **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed |
+| **Claude Code** | `claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp`, then `/mcp` to sign in. No key needed | <!-- claude-package:omit-line -->
 | **Claude Code** (plugin) | `/plugin marketplace add publora/skills` |
 | **Claude Desktop** | Install from the directory like the web app; no config file ([details](https://docs.publora.com/mcp/client-setup)) |
 | **Any agent** (skills CLI) | `npx skills add publora/skills` <!-- claude-package:omit-line --> |
@@ -109,7 +109,7 @@ The MCP server exposes **21 tools**:
 
 **Account and connections** `account_context`, `list_connections`
 
-**Engagement counts** `post_stats`, `profile_stats` — Mastodon and Bluesky only, on plans with analytics
+**Engagement counts** `post_stats`, `profile_stats` — Instagram, Threads, YouTube, Mastodon and Bluesky, on plans with analytics
 
 **LinkedIn engagement** `linkedin_create_reaction`, `linkedin_delete_reaction`, `linkedin_create_comment`, `linkedin_delete_comment`, `linkedin_create_reshare`, `linkedin_list_mentionables`, `linkedin_company_lookup`
 
@@ -183,7 +183,7 @@ Full reference: [docs.publora.com](https://docs.publora.com).
 No. X requires a paid plan because the X API bills per call. Every other platform works on the free Starter plan.
 
 **Can I post a swipeable carousel to LinkedIn?**
-Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, upload a PDF document instead.
+Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, attach a PDF document in the Publora editor instead.
 
 **Why did my TikTok video publish as private?**
 TikTok forces `SELF_ONLY` for apps that have not passed its audit, whatever `viewerSetting` you send. Ask Publora support about the audited app.
@@ -199,16 +199,18 @@ Run `npx skills add publora/skills` again. <!-- claude-package:omit-line -->
 <!-- claude-package:only (Claude plugin package only; ignore this block elsewhere)
 Update the plugin from the marketplace you installed it from.
 -->
-What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
+What changed is listed in [CHANGELOG.md](https://github.com/publora/skills/blob/main/CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
+Read [CONTRIBUTING.md](https://github.com/publora/skills/blob/main/CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
 
+<!-- claude-package:omit -->
 ## Related
 
-- [publora/publora-api-docs](https://github.com/publora/publora-api-docs) is the REST and MCP reference these skills follow <!-- claude-package:omit-line -->
+- [publora/publora-api-docs](https://github.com/publora/publora-api-docs) is the REST and MCP reference these skills follow
 - Content-craft bundles built on top of Publora, one per platform: [linkedin-skills](https://github.com/sergebulaev/linkedin-skills), [x-skills](https://github.com/sergebulaev/x-skills), [instagram-skills](https://github.com/sergebulaev/instagram-skills), [threads-skills](https://github.com/sergebulaev/threads-skills), [tiktok-skills](https://github.com/sergebulaev/tiktok-skills), [facebook-skills](https://github.com/sergebulaev/facebook-skills), [youtube-skills](https://github.com/sergebulaev/youtube-skills)
+<!-- /claude-package:omit -->
 
 ## License
 

@@ -31,7 +31,19 @@ corrected fact.
   treatment: Claude-only blocks are dropped and no marker is left, so Codex does
   not read the Claude package's "statistics are unavailable" instructions next
   to the REST ones. LinkedIn statistics in the Dashboard and over REST need a
-  plan that includes analytics; `linkedin-analytics` now says so.
+  plan that includes analytics; `linkedin-analytics` now says so. The Claude
+  package also drops the manual `claude mcp add` setup, which would add a second
+  `publora` server next to the bundled one, and the links to third-party skill
+  bundles.
+- **Corrections checked against the MCP server.** A PDF cannot be uploaded
+  through `get_upload_url` or `mediaUrls`; `linkedin-post` now sends the user to
+  the Publora editor for it. TikTok `allowComments` defaults to `false`.
+  LinkedIn reactions and comments accept activity URNs, which must not be
+  converted by hand. `linkedin_list_mentionables` takes an optional
+  `platformId` and needs a paid plan. The Threads key is
+  `platformSettings.threads.replyControl`. `post_stats` and `profile_stats`
+  cover Instagram, Threads, YouTube, Mastodon and Bluesky and need a plan with
+  analytics.
 - **`platformSettings` is not REST only.** Headings and notes that said
   "via REST API" for Instagram Stories, TikTok, Telegram and Threads settings
   now just name `platformSettings`, which the MCP `create_post` and

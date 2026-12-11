@@ -117,7 +117,7 @@ There is no `parts` array and no numbering or threading switch in MCP or REST: `
 
 ## Reply Control
 
-Control who can reply to your posts via `platformSettings`:
+Control who can reply to your posts via `platformSettings.threads.replyControl`:
 
 | Value | Description |
 |-------|-------------|

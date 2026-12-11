@@ -47,6 +47,25 @@ class ClaudePackageTests(unittest.TestCase):
         text = "```md\n<!-- claude-package:omit -->\n```\n"
         self.assertEqual(for_claude(text, "t"), text)
 
+    def test_marker_inside_tilde_fence_is_text(self):
+        text = "~~~md\n<!-- claude-package:omit -->\n~~~\n"
+        self.assertEqual(for_claude(text, "t"), text)
+        self.assertEqual(for_codex(text, "t"), text)
+
+    def test_shorter_fence_inside_longer_fence_is_text(self):
+        text = "````md\n```python\n<!-- claude-package:omit -->\nx\n<!-- /claude-package:omit -->\n```\n````\n"
+        self.assertEqual(for_claude(text, "t"), text)
+        self.assertEqual(for_codex(text, "t"), text)
+
+    def test_code_inside_only_block_is_revealed(self):
+        text = "A\n<!-- claude-package:only\n```bash\necho hi\n```\n-->\nB\n"
+        self.assertEqual(for_claude(text, "t"), "A\n```bash\necho hi\n```\nB\n")
+        self.assertEqual(for_codex(text, "t"), "A\nB\n")
+
+    def test_comment_end_inside_fence_in_only_block_fails(self):
+        with self.assertRaises(MarkerError):
+            for_claude("<!-- claude-package:only\n~~~\na --> b\n~~~\n-->\n", "t")
+
     def test_code_fence_inside_omit_block_is_dropped(self):
         text = "A\n<!-- claude-package:omit -->\n```bash\ncurl x\n```\n<!-- /claude-package:omit -->\nB\n"
         self.assertEqual(for_claude(text, "t"), "A\nB\n")

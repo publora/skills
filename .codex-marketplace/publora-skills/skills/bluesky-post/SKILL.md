@@ -9,7 +9,7 @@ Create and schedule posts to Bluesky using the Publora MCP server. Supports text
 
 ## Prerequisites
 
-**Plans:** Works on the free Starter plan. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
+**Plans:** Posting works on the free Starter plan; `post_stats` and `profile_stats` need a plan that includes analytics. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
 
 ### Getting Started
 

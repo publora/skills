@@ -18,13 +18,6 @@ Create and schedule LinkedIn posts using the Publora MCP server. Supports text p
 3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
-```
-
-   Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
 **Platform ID Format:** `linkedin-{id}` where `{id}` comes from `list_connections`.
 
@@ -62,8 +55,10 @@ Get a presigned URL to upload media.
 **Parameters:**
 - `postGroupId`: The post ID to attach media to
 - `fileName`: File name (e.g., "chart.png")
-- `contentType`: MIME type (e.g., "image/jpeg", "video/mp4", "application/pdf")
+- `contentType`: MIME type (e.g., "image/jpeg", "video/mp4")
 - `type`: "image" or "video"
+
+A PDF document cannot be uploaded through `get_upload_url` or `mediaUrls`. Create the post as a draft and give the user the `editorUrl` from `get_post` to attach the PDF in the Publora editor.
 
 ### complete_media
 Finalize a file uploaded through `get_upload_url`, after the presigned `PUT` succeeds. Optional, because scheduling also finalizes pending media, but calling it early surfaces format and probe errors before publish. Not needed for media attached with `mediaUrls`.
@@ -103,7 +98,7 @@ Great insights from @{urn:li:person:4986615|Serge Bulaev} at @{urn:li:organizati
 
 3. **No rich text**: LinkedIn API does not support bold, italic, or other formatting. Use plain text or Unicode characters for emphasis.
 
-4. **PDF alternative for carousels**: To share multi-page swipeable content, upload a PDF document instead.
+4. **PDF alternative for carousels**: To share multi-page swipeable content, attach a PDF document in the Publora editor instead.
 
 ## Examples
 
@@ -129,7 +124,7 @@ Note: Images will appear in a grid layout, not as a swipeable carousel.
 ```
 Share our Q4 report as a PDF on LinkedIn with a summary caption.
 ```
-This is the best way to share multi-page carousel-like content.
+This is the best way to share multi-page carousel-like content. Create the draft, then give the user the `editorUrl` from `get_post` to attach the PDF: the MCP upload tools take images and video only.
 
 ## Best Practices
 

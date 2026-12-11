@@ -18,13 +18,6 @@ Create and schedule posts on Meta's Threads using the Publora MCP server. Suppor
 3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
-
-```bash
-claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
-```
-
-   Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 
 **Platform ID Format:** `threads-{id}` (from `list_connections`)
 
@@ -86,7 +79,7 @@ There is no `parts` array and no numbering or threading switch in MCP or REST: `
 
 ## Reply Control
 
-Control who can reply to your posts via `platformSettings`:
+Control who can reply to your posts via `platformSettings.threads.replyControl`:
 
 | Value | Description |
 |-------|-------------|

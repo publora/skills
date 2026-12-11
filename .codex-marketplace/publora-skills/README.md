@@ -105,7 +105,7 @@ The MCP server exposes **21 tools**:
 
 **Account and connections** `account_context`, `list_connections`
 
-**Engagement counts** `post_stats`, `profile_stats` — Mastodon and Bluesky only, on plans with analytics
+**Engagement counts** `post_stats`, `profile_stats` — Instagram, Threads, YouTube, Mastodon and Bluesky, on plans with analytics
 
 **LinkedIn engagement** `linkedin_create_reaction`, `linkedin_delete_reaction`, `linkedin_create_comment`, `linkedin_delete_comment`, `linkedin_create_reshare`, `linkedin_list_mentionables`, `linkedin_company_lookup`
 
@@ -177,7 +177,7 @@ Full reference: [docs.publora.com](https://docs.publora.com).
 No. X requires a paid plan because the X API bills per call. Every other platform works on the free Starter plan.
 
 **Can I post a swipeable carousel to LinkedIn?**
-Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, upload a PDF document instead.
+Not through the API, which reserves organic carousels for sponsored content. Multi-image posts render as a grid. For swipeable multi-page content, attach a PDF document in the Publora editor instead.
 
 **Why did my TikTok video publish as private?**
 TikTok forces `SELF_ONLY` for apps that have not passed its audit, whatever `viewerSetting` you send. Ask Publora support about the audited app.
@@ -190,11 +190,11 @@ Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platform
 
 **How do I update these skills?**
 Run `npx skills add publora/skills` again.
-What changed is listed in [CHANGELOG.md](CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
+What changed is listed in [CHANGELOG.md](https://github.com/publora/skills/blob/main/CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
+Read [CONTRIBUTING.md](https://github.com/publora/skills/blob/main/CONTRIBUTING.md) first. The short version: these skills must not restate facts that live in the API. No prices, no hand-copied platform limits, no tool that is not in the live `tools/list`. CI enforces all three.
 
 ## Related
 

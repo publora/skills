@@ -138,7 +138,7 @@ TikTok has 7 platform-specific settings controlled via `platformSettings`:
   "platformSettings": {
     "tiktok": {
       "viewerSetting": "PUBLIC_TO_EVERYONE",
-      "allowComments": true,
+      "allowComments": false,
       "allowDuet": false,
       "allowStitch": false,
       "commercialContent": false,
@@ -162,7 +162,7 @@ TikTok has 7 platform-specific settings controlled via `platformSettings`:
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `allowComments` | `true` | Whether viewers can comment |
+| `allowComments` | `false` | Whether viewers can comment. Turn on only when the creator asks for it |
 | `allowDuet` | `false` | Whether viewers can create Duets |
 | `allowStitch` | `false` | Whether viewers can Stitch |
 
