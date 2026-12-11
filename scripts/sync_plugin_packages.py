@@ -6,9 +6,11 @@ installed plugin ships: manifest, skills, icons and the top-level docs. Repo
 plumbing (`scripts/`, `.github/`, `requirements-dev.txt`) stays out. The Claude
 directory accepts scripts and package lists only from verified organizations,
 so `.claude-marketplace/publora-skills/` is also the folder submitted there.
-The same directory refuses images a plugin does not need, so the Claude package
-carries only its manifest icon: no `assets/`, and the README banner is marked
-out of it.
+The same directory refuses any image or font its automated review cannot read
+as code, the manifest icon included, so the Claude package carries no image at
+all: no `assets/`, no `.claude-plugin/icon.png`, and its `plugin.json` loses the
+`icon` key. The directory listing takes its icon from an upload in the portal.
+The README banner and badges are marked out of the Claude README.
 
 The repository root stays the source of truth. Do not edit anything under
 `.claude-marketplace/` or `.codex-marketplace/` by hand: both are generated,
@@ -41,6 +43,7 @@ Usage: python3 scripts/sync_plugin_packages.py
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import sys
@@ -50,17 +53,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 SHARED = ["skills", "README.md", "LICENSE", "SECURITY.md"]
 
-# What the Claude package may hold: text and manifests, plus the one image
-# plugin.json points at. Anything else (images, fonts, scripts) fails the sync.
-CLAUDE_FILES = {"LICENSE", ".claude-plugin/icon.png"}
+# What the Claude package may hold: text and manifests only. Anything else
+# (images, fonts, scripts) fails the sync.
+CLAUDE_FILES = {"LICENSE"}
 CLAUDE_SUFFIXES = {".md", ".json"}
+# Manifest keys that point at files the Claude package does not ship.
+CLAUDE_DROP_KEYS = ("icon",)
 
 PACKAGES = {
     "Claude": (
         ROOT / ".claude-marketplace" / "publora-skills",
         # Not the whole .claude-plugin/: marketplace.json describes the repo
         # and would point the package back at itself.
-        [".claude-plugin/plugin.json", ".claude-plugin/icon.png", ".mcp.json", *SHARED],
+        # No icon: the listing icon is uploaded in the directory portal.
+        [".claude-plugin/plugin.json", ".mcp.json", *SHARED],
     ),
     "Codex": (
         ROOT / ".codex-marketplace" / "publora-skills",
@@ -81,6 +87,9 @@ FORBIDDEN = re.compile(
     r"x-publora-key|sk_your_api_key|\bcurl\b|\bnpx\b|api\.publora\.com", re.IGNORECASE
 )
 
+
+# Control characters text files do not carry: C0 except \t \n \r, DEL, C1.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]")
 
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 
@@ -173,9 +182,21 @@ def apply_markers(text: str, where: str, claude: bool) -> str:
     return "\n".join(tidy).strip("\n") + "\n"
 
 
+def strip_manifest(manifest: Path) -> None:
+    data = json.loads(manifest.read_text())
+    for key in CLAUDE_DROP_KEYS:
+        data.pop(key, None)
+    manifest.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
 def finish_claude(dest: Path) -> list[str]:
     problems = []
+    manifest = dest / ".claude-plugin" / "plugin.json"
+    if manifest.is_file():
+        strip_manifest(manifest)
     for md in sorted(dest.rglob("*.md")):
+        if md.is_symlink() or not is_text(md):
+            continue  # reported below
         where = str(md.relative_to(ROOT)) if md.is_relative_to(ROOT) else str(md)
         md.write_text(for_claude(md.read_text(), where))
         for n, line in enumerate(md.read_text().splitlines(), 1):
@@ -183,9 +204,29 @@ def finish_claude(dest: Path) -> list[str]:
                 problems.append(f"{where}:{n}: {line.strip()[:100]}")
     for f in sorted(dest.rglob("*")):
         rel = f.relative_to(dest).as_posix()
-        if f.is_file() and rel not in CLAUDE_FILES and f.suffix not in CLAUDE_SUFFIXES:
+        if f.is_symlink():
+            problems.append(f"{rel}: symlink in the Claude package")
+        elif not f.is_file():
+            continue
+        elif rel not in CLAUDE_FILES and f.suffix not in CLAUDE_SUFFIXES:
             problems.append(f"{rel}: file the Claude package does not need")
+        elif not is_text(f):
+            problems.append(f"{rel}: not text, though its name says it is")
     return problems
+
+
+def is_text(path: Path) -> bool:
+    """True if `path` is UTF-8 text with no control characters besides tab,
+    newline and carriage return, and valid JSON if it is a .json file."""
+    try:
+        text = path.read_bytes().decode("utf-8")
+        if CONTROL.search(text):
+            return False
+        if path.suffix == ".json":
+            json.loads(text)
+    except (UnicodeDecodeError, ValueError):
+        return False
+    return True
 
 
 def finish_codex(dest: Path) -> list[str]:
@@ -201,10 +242,11 @@ def copy(rel: str, dest_root: Path) -> None:
         print(f"  skip {rel} (missing)")
         return
     if src.is_dir():
-        shutil.copytree(src, dest, ignore=IGNORE)
+        # Keep symlinks as symlinks, so the package checks can refuse them.
+        shutil.copytree(src, dest, ignore=IGNORE, symlinks=True)
     else:
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
+        shutil.copy2(src, dest, follow_symlinks=False)
     print(f"  copied {rel}")
 
 
