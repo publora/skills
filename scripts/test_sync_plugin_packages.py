@@ -1,5 +1,6 @@
 """The Claude package drops the parts marked for other agents."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -95,9 +96,41 @@ class ClaudePackageTests(unittest.TestCase):
             (root / "plugin.json").write_text("{}\n")
             leaks = finish_claude(root)
         self.assertEqual(leaks, [
+            ".claude-plugin/icon.png: file the Claude package does not need",
+        ] + [
             f"assets/{name}: file the Claude package does not need"
             for name in ("NOTES.MD", "banner.avif", "font.woff2", "hero.PNG")
         ])
+
+    def test_finish_claude_reports_disguised_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "real.png").write_bytes(b"\x89PNG\r\n\x1a\n\0\0")
+            (root / "payload.json").write_bytes(b"\x89PNG\r\n\x1a\n\0\0")
+            (root / "notes.json").write_text("not json\n")
+            (root / "README.md").write_bytes(b"\xff\xfe")
+            (root / "LICENSE").symlink_to(root / "real.png")
+            (root / "ctrl.md").write_bytes(b"\x01\x02")
+            (root / "ok.json").write_text('{"a": 1}\n')
+            (root / "ok.md").write_text("Tabs\tand CRLF\r\nand ünïcode — fine.\n")
+            leaks = finish_claude(root)
+        self.assertEqual(leaks, [
+            "LICENSE: symlink in the Claude package",
+            "README.md: not text, though its name says it is",
+            "ctrl.md: not text, though its name says it is",
+            "notes.json: not text, though its name says it is",
+            "payload.json: not text, though its name says it is",
+            "real.png: file the Claude package does not need",
+        ])
+
+    def test_finish_claude_drops_icon_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".claude-plugin").mkdir()
+            manifest = root / ".claude-plugin" / "plugin.json"
+            manifest.write_text('{"name": "p", "icon": "./.claude-plugin/icon.png", "version": "1"}\n')
+            self.assertEqual(finish_claude(root), [])
+            self.assertEqual(json.loads(manifest.read_text()), {"name": "p", "version": "1"})
 
     def test_finish_claude_reports_leaks(self):
         with tempfile.TemporaryDirectory() as tmp:
