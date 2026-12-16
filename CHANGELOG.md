@@ -8,6 +8,25 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-16
+
+### Fixed
+
+- **The Claude package carried install steps.** The directory refused 5a34479
+  with "Commands in the plugin's text" and "Files with commands or web
+  addresses", naming the README's install section. In the Claude package the
+  README's Install section, including the notes on existing Claude Code
+  connections, becomes a short "Sign in" note, and step 4 of each skill's
+  Getting Started (connecting the agent to the server) becomes one line: Claude
+  asks you to sign in the first time a Publora tool runs. `SECURITY.md` and the
+  README's update answer no longer say "install". The root files and the Codex
+  package keep the full setup. `scripts/sync_plugin_packages.py` now also fails
+  on install steps, `claude mcp`, `/plugin`, package managers, `$VARIABLES`,
+  `.mcp.json`, agent files, hook names and `--allowedTools` in the Claude
+  package.
+- **linkedin-analytics troubleshooting** says to call `list_connections`, a
+  tool, rather than run it.
+
 ## [1.1.4] - 2026-12-11
 
 ### Fixed

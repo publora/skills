@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release receives fixes. Install from `main` or the newest tag.
+Only the latest release receives fixes. Update the plugin to its latest version.
 
 | Version | Supported |
 | ------- | --------- |

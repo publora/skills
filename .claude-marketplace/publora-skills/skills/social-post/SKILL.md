@@ -18,9 +18,9 @@ Create and schedule posts to YouTube, Facebook Pages, and Mastodon using the Pub
    - **YouTube**: Google OAuth (requires YouTube channel)
    - **Facebook**: Facebook OAuth (Pages only, not personal profiles)
    - **Mastodon**: OAuth (mastodon.social instance)
-3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
-   - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
-   - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
+
+   When a Publora tool first runs, Claude asks you to sign in to Publora: the
+   plugin brings its own connection, so there is nothing to set up.
 
 **Platform ID Formats:**
 - YouTube: `youtube-{channel_id}` (e.g., `youtube-UCxxx`)

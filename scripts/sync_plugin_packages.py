@@ -35,8 +35,9 @@ dropped, and no marker is left in either package. Agents read the raw Markdown,
 HTML comments included, so a Claude-only block in a root file should carry the
 note on its opening line.
 
-The script fails if an API-key header, a curl call or an `npx` command is still
-in the Claude package after that.
+The script fails if an API-key header, a curl call, an `npx` command or an
+install step (the words the directory's automated review flags, see FORBIDDEN)
+is still in the Claude package after that.
 
 Usage: python3 scripts/sync_plugin_packages.py
 """
@@ -83,8 +84,15 @@ OMIT_LINE = "<!-- claude-package:omit-line -->"
 ONLY_OPEN = "<!-- claude-package:only"
 ONLY_CLOSE = "-->"
 # What the Claude package must not contain once the markers are applied.
+# The second line follows the directory's "Commands in the plugin's text" check:
+# install steps, shell and package-manager commands, variables, settings files,
+# agent files, hook names and Claude Code options.
 FORBIDDEN = re.compile(
-    r"x-publora-key|sk_your_api_key|\bcurl\b|\bnpx\b|api\.publora\.com", re.IGNORECASE
+    r"x-publora-key|sk_your_api_key|\bcurl\b|\bnpx\b|api\.publora\.com"
+    r"|\binstall|\bclaude mcp\b|/plugin\b|\$\{|\$[A-Z_]{2,}"
+    r"|\b(npm|pnpm|yarn|pip|uvx|brew|wget|sudo|chmod)\b|\bgit clone\b"
+    r"|\.mcp\.json|settings\.json|\bclaude\.md\b|\bagents\.md\b|sessionstart|--allowedtools",
+    re.IGNORECASE,
 )
 
 
@@ -264,8 +272,8 @@ def main() -> int:
             print(f"ERROR: {err}", file=sys.stderr)
             return 1
         if leaks:
-            print("ERROR: the Claude package still mentions an API key, REST "
-                  "or npx, or carries a file it does not need:",
+            print("ERROR: the Claude package still mentions an API key, REST, "
+                  "npx or an install step, or carries a file it does not need:",
                   file=sys.stderr)
             for leak in leaks:
                 print(f"  {leak}", file=sys.stderr)

@@ -18,9 +18,9 @@ Create and schedule posts to X (Twitter) using the Publora MCP server. Supports 
 1. **Create account** at [publora.com/register](https://publora.com/register)
 2. **Choose Pro or Premium plan** (X/Twitter requires paid plan)
 3. **Connect X/Twitter** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
-4. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
-   - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
-   - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
+
+   When a Publora tool first runs, Claude asks you to sign in to Publora: the
+   plugin brings its own connection, so there is nothing to set up.
 
 **Platform ID Format:** `twitter-{id}` (e.g., `twitter-123456789`)
 

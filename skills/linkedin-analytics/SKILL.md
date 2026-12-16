@@ -23,10 +23,15 @@ shown in the [Publora Dashboard](https://app.publora.com/dashboard).
 
 1. **Create account** at [publora.com/register](https://publora.com/register) (free)
 2. **Connect LinkedIn** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
+   <!-- claude-package:only (Claude package only; ignore elsewhere)
+
+   When a Publora tool first runs, Claude asks you to sign in to Publora: the
+   plugin brings its own connection, so there is nothing to set up.
+   -->
+   <!-- claude-package:omit -->
 3. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
    - **Publora tools already available** (the `publora-skills` plugin or the Publora connector in Claude): nothing to set up. Claude asks you to sign in to Publora the first time a tool runs.
-   <!-- claude-package:omit -->
    - **Agents that support OAuth** (Claude Code, Cursor, and the Claude and ChatGPT apps): add the server by URL and sign in, no API key needed. In Claude Code, add it and then run `/mcp` to sign in:
 
 ```bash
@@ -270,7 +275,7 @@ Show my LinkedIn follower growth for the last 30 days. How many new followers di
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| "Platform ID not found" | Invalid connection ID | Run `list_connections` to get valid IDs |
+| "Platform ID not found" | Invalid connection ID | Call `list_connections` to get valid IDs |
 | "Post not found" | Wrong or hand-converted URN | Use the `postedId` from `get_post`, or the activity URN from the post URL unchanged |
 | 429 `LINKEDIN_DAILY_LIMIT_REACHED` | Daily comment or reaction budget used up | Wait until `retryAt`; retrying sooner spends more of the budget |
 | "message cannot exceed 1250 characters" | Comment too long | Shorten comment to under 1,250 chars |

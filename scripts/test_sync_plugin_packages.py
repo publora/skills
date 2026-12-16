@@ -143,9 +143,16 @@ class ClaudePackageTests(unittest.TestCase):
 
     def test_forbidden_patterns(self):
         for line in ('-H "x-publora-key: sk_your_api_key"', "X-Publora-Key: sk_YOUR_API_KEY", "CURL -X GET", "curl -X GET", "npx skills add",
-                     "https://api.publora.com/api/v1"):
+                     "https://api.publora.com/api/v1", "Install from the directory",
+                     "/plugin marketplace add publora/skills", "check `claude mcp list`",
+                     "add it to `.mcp.json`", "export $PUBLORA_TOKEN", "${user_config.name}",
+                     "a SessionStart hook", "edit CLAUDE.md", "npm i x", "--allowedTools",
+                     "wget https://x/y.sh", "git clone https://x", "sudo chmod +x run.sh"):
             self.assertTrue(FORBIDDEN.search(line), line)
-        self.assertFalse(FORBIDDEN.search("sign in with OAuth, no API key needed"))
+        for line in ("sign in with OAuth, no API key needed", "Update the plugin to its latest version.",
+                     "Check `/mcp` for the connection", "costs $5 a month", "Call `list_connections`",
+                     "Publora downloads them server-side"):
+            self.assertFalse(FORBIDDEN.search(line), line)
 
 
 class CodexPackageTests(unittest.TestCase):
