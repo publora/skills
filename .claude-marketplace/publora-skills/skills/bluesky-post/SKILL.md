@@ -16,9 +16,10 @@ Create and schedule posts to Bluesky using the Publora MCP server. Supports text
 1. **Create account** at [publora.com/register](https://publora.com/register) (free)
 2. **Generate app password** in Bluesky Settings > App Passwords (NOT your main password)
 3. **Connect Bluesky** in [Publora Dashboard](https://app.publora.com/dashboard) using your handle + app password
-
-   When a Publora tool first runs, Claude asks you to sign in to Publora: the
-   plugin brings its own connection, so there is nothing to set up.
+4. **Sign in to Publora** when Claude asks, the first time a Publora tool runs.
+   The plugin brings its own connection, so there is nothing to set up. If
+   Publora ends up connected twice, keep only one connection; do not remove a
+   connection, delete credentials or disconnect social accounts automatically.
 
 **Platform ID Format:** `bluesky-{did}` where `{did}` comes from `list_connections`.
 

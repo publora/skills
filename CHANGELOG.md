@@ -16,14 +16,17 @@ corrected fact.
   with "Commands in the plugin's text" and "Files with commands or web
   addresses", naming the README's install section. In the Claude package the
   README's Install section, including the notes on existing Claude Code
-  connections, becomes a short "Sign in" note, and step 4 of each skill's
-  Getting Started (connecting the agent to the server) becomes one line: Claude
-  asks you to sign in the first time a Publora tool runs. `SECURITY.md` and the
-  README's update answer no longer say "install". The root files and the Codex
-  package keep the full setup. `scripts/sync_plugin_packages.py` now also fails
-  on install steps, `claude mcp`, `/plugin`, package managers, `$VARIABLES`,
-  `.mcp.json`, agent files, hook names and `--allowedTools` in the Claude
-  package.
+  connections, becomes a short "Sign in" note, and the last step of each skill's
+  Getting Started (connecting the agent to the server) becomes "Sign in to
+  Publora": Claude asks the first time a Publora tool runs. Both still say to
+  keep only one Publora connection and not to delete credentials or disconnect
+  social accounts for it. `SECURITY.md` and the README's update answer no longer
+  say "install". The root files and the Codex package keep the full setup.
+  `scripts/sync_plugin_packages.py` now also fails on install steps,
+  `claude mcp`, `/plugin`, package managers, download commands, `$VARIABLES`,
+  settings files such as `.mcp.json`, agent files, hook names and
+  `--allowedTools` in any text file of the Claude package, and on a code block
+  in a language other than JSON.
 - **linkedin-analytics troubleshooting** says to call `list_connections`, a
   tool, rather than run it.
 

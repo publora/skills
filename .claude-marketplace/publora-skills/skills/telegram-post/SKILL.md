@@ -25,9 +25,10 @@ Create and schedule posts to Telegram channels and groups using the Publora MCP 
    - Public channel: `@username` or `t.me/username`
    - Private channel: its `-100…` chat ID, or the `t.me/c/…` link of any message in it (Copy Link on the message)
    - Invite links (`t.me/+…`) are rejected: the Bot API cannot identify a channel from them
-
-   When a Publora tool first runs, Claude asks you to sign in to Publora: the
-   plugin brings its own connection, so there is nothing to set up.
+6. **Sign in to Publora** when Claude asks, the first time a Publora tool runs.
+   The plugin brings its own connection, so there is nothing to set up. If
+   Publora ends up connected twice, keep only one connection; do not remove a
+   connection, delete credentials or disconnect social accounts automatically.
 
 **Platform ID Format:** `telegram-{chat_id}` where `{chat_id}` is the channel/group numeric ID from `list_connections`. A bot connection's chat ID is negative (`-100…`), so the ID has a double dash. Copy it verbatim; never rebuild it.
 

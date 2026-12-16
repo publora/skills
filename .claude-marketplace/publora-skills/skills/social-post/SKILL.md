@@ -18,9 +18,10 @@ Create and schedule posts to YouTube, Facebook Pages, and Mastodon using the Pub
    - **YouTube**: Google OAuth (requires YouTube channel)
    - **Facebook**: Facebook OAuth (Pages only, not personal profiles)
    - **Mastodon**: OAuth (mastodon.social instance)
-
-   When a Publora tool first runs, Claude asks you to sign in to Publora: the
-   plugin brings its own connection, so there is nothing to set up.
+3. **Sign in to Publora** when Claude asks, the first time a Publora tool runs.
+   The plugin brings its own connection, so there is nothing to set up. If
+   Publora ends up connected twice, keep only one connection; do not remove a
+   connection, delete credentials or disconnect social accounts automatically.
 
 **Platform ID Formats:**
 - YouTube: `youtube-{channel_id}` (e.g., `youtube-UCxxx`)

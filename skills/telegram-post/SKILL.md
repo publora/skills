@@ -25,11 +25,6 @@ Create and schedule posts to Telegram channels and groups using the Publora MCP 
    - Public channel: `@username` or `t.me/username`
    - Private channel: its `-100…` chat ID, or the `t.me/c/…` link of any message in it (Copy Link on the message)
    - Invite links (`t.me/+…`) are rejected: the Bot API cannot identify a channel from them
-   <!-- claude-package:only (Claude package only; ignore elsewhere)
-
-   When a Publora tool first runs, Claude asks you to sign in to Publora: the
-   plugin brings its own connection, so there is nothing to set up.
-   -->
    <!-- claude-package:omit -->
 6. **Connect your agent** to the MCP server at `https://mcp.publora.com/mcp`:
    - **Upgrading a manual connection without `/mcp`:** Claude treats `https://mcp.publora.com` as a different server from the bundled one. Change that existing connection to `https://mcp.publora.com/mcp` in its current scope, preserving its authentication and chosen account; sign in again if requested. Alternatively, verify the bundled connection uses the intended account, then remove only the old manual entry. Do not add a second entry or delete credentials automatically.
@@ -49,6 +44,12 @@ claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 
    Claude Desktop, Cursor, Codex, OpenClaw and the claude.ai connector each need a different config file or flow: see [client setup](https://docs.publora.com/mcp/client-setup) for the exact path and snippet.
 <!-- /claude-package:omit -->
+<!-- claude-package:only (Claude package only; ignore elsewhere)
+6. **Sign in to Publora** when Claude asks, the first time a Publora tool runs.
+   The plugin brings its own connection, so there is nothing to set up. If
+   Publora ends up connected twice, keep only one connection; do not remove a
+   connection, delete credentials or disconnect social accounts automatically.
+-->
 
 <!-- claude-package:omit -->
 ### REST API Fallback

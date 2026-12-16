@@ -25,8 +25,11 @@ Create drafts and schedule posts through your agent. One integration instead of 
 ## Sign in
 
 This plugin brings its own Publora connection. The first time a Publora tool
-runs, Claude asks you to sign in to Publora with OAuth; no API key is needed. If
-you connected Publora to Claude before, keep only one Publora connection.
+runs, Claude asks you to sign in to Publora with OAuth; no API key is needed.
+
+If you connected Publora to Claude before, you may now have two Publora
+connections. Keep the one signed in to the account you want and remove the
+other. There is no need to delete credentials or disconnect social accounts.
 -->
 <!-- claude-package:omit -->
 ## Install

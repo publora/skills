@@ -141,13 +141,40 @@ class ClaudePackageTests(unittest.TestCase):
         self.assertEqual(len(leaks), 1)
         self.assertIn("bad.md:1", leaks[0])
 
+    def test_finish_claude_reports_code_blocks_in_other_languages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ok.md").write_text('```json\n{"a": 1}\n```\n\n~~~JSON\n{}\n~~~\n\n```\nPost this.\n```\n')
+            (root / "bad.md").write_text("```bash\nmake\n```\n\n~~~sh\nmake\n~~~\n\n````json5\n```json\n````\n")
+            leaks = finish_claude(root)
+        self.assertEqual([leak.split("bad.md:")[1] for leak in leaks], [
+            "1: code block in a language other than JSON",
+            "5: code block in a language other than JSON",
+            "9: code block in a language other than JSON",
+        ])
+
+    def test_finish_claude_checks_every_text_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "plugin.json").write_text('{\n  "description": "Install in one click"\n}\n')
+            (root / "LICENSE").write_text("Run npx to accept.\n")
+            (root / "ok.json").write_text('{"description": "Sign in with OAuth"}\n')
+            leaks = finish_claude(root)
+        self.assertEqual(leaks, [
+            "LICENSE:1: Run npx to accept.",
+            'plugin.json:2: "description": "Install in one click"',
+        ])
+
     def test_forbidden_patterns(self):
         for line in ('-H "x-publora-key: sk_your_api_key"', "X-Publora-Key: sk_YOUR_API_KEY", "CURL -X GET", "curl -X GET", "npx skills add",
                      "https://api.publora.com/api/v1", "Install from the directory",
                      "/plugin marketplace add publora/skills", "check `claude mcp list`",
                      "add it to `.mcp.json`", "export $PUBLORA_TOKEN", "${user_config.name}",
                      "a SessionStart hook", "edit CLAUDE.md", "npm i x", "--allowedTools",
-                     "wget https://x/y.sh", "git clone https://x", "sudo chmod +x run.sh"):
+                     "wget https://x/y.sh", "git clone https://x", "sudo chmod +x run.sh",
+                     "Uninstall the plugin", "Reinstall it", "bunx skills add", "uv tool run x",
+                     "pipx run x", "docker run x", "cargo add x", "add the server to `opencode.json`",
+                     "edit `.cursor/mcp.json`", "`claude_desktop_config.json`", "put the key in `.env`"):
             self.assertTrue(FORBIDDEN.search(line), line)
         for line in ("sign in with OAuth, no API key needed", "Update the plugin to its latest version.",
                      "Check `/mcp` for the connection", "costs $5 a month", "Call `list_connections`",

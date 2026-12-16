@@ -16,9 +16,10 @@ Create and schedule Instagram posts using the Publora MCP server. Supports image
 1. **Create account** at [publora.com/register](https://publora.com/register) (free)
 2. **Convert to Business account** in Instagram settings (Personal and Creator accounts are NOT supported by the API)
 3. **Connect Instagram** via OAuth in [Publora Dashboard](https://app.publora.com/dashboard)
-
-   When a Publora tool first runs, Claude asks you to sign in to Publora: the
-   plugin brings its own connection, so there is nothing to set up.
+4. **Sign in to Publora** when Claude asks, the first time a Publora tool runs.
+   The plugin brings its own connection, so there is nothing to set up. If
+   Publora ends up connected twice, keep only one connection; do not remove a
+   connection, delete credentials or disconnect social accounts automatically.
 
 **Platform ID Format:** `instagram-{id}` where `{id}` comes from `list_connections`.
 
