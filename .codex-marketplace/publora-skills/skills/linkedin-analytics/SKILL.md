@@ -238,7 +238,7 @@ Show my LinkedIn follower growth for the last 30 days. How many new followers di
 
 | Error | Cause | Solution |
 |-------|-------|----------|
-| "Platform ID not found" | Invalid connection ID | Run `list_connections` to get valid IDs |
+| "Platform ID not found" | Invalid connection ID | Call `list_connections` to get valid IDs |
 | "Post not found" | Wrong or hand-converted URN | Use the `postedId` from `get_post`, or the activity URN from the post URL unchanged |
 | 429 `LINKEDIN_DAILY_LIMIT_REACHED` | Daily comment or reaction budget used up | Wait until `retryAt`; retrying sooner spends more of the budget |
 | "message cannot exceed 1250 characters" | Comment too long | Shorten comment to under 1,250 chars |

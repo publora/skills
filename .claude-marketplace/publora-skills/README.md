@@ -4,40 +4,14 @@
 
 Create drafts and schedule posts through your agent. One integration instead of ten platform APIs, each with its own auth, media pipeline and rate limits.
 
-## Install
+## Sign in
 
-**Using Claude?** Install from the connectors directory — no API key, no config: [claude.ai/directory/publora](https://claude.ai/directory/publora)
+This plugin brings its own Publora connection. The first time a Publora tool
+runs, Claude asks you to sign in to Publora with OAuth; no API key is needed.
 
-For every other agent, connect as below.
-
-| Client | How |
-|---|---|
-| **Claude** (web, desktop, mobile) | [claude.ai/directory/publora](https://claude.ai/directory/publora), select Connect. OAuth, no key |
-| **Claude Code** (plugin) | `/plugin marketplace add publora/skills` |
-| **Claude Desktop** | Install from the directory like the web app; no config file ([details](https://docs.publora.com/mcp/client-setup)) |
-| **Codex** | add `publora/skills` as a marketplace, then install the `publora-skills` plugin |
-| **Cursor** | Settings, MCP, add `https://mcp.publora.com` ([guide](https://docs.publora.com/guides/cursor-ai)) |
-| **OpenClaw** | [docs.publora.com/mcp/openclaw](https://docs.publora.com/mcp/openclaw) |
-
-### Existing Claude Code connections
-
-If you previously connected to `https://mcp.publora.com` without `/mcp`, installing
-this plugin can leave two Publora servers. Claude treats the two URL paths as
-different endpoints even though both work on Publora.
-
-Check `/mcp` or `claude mcp list` and choose which account and authentication you
-want to keep:
-
-- **Keep your manual connection:** change its URL to
-  `https://mcp.publora.com/mcp` in the same local, project or user scope, preserving
-  its authentication settings. Sign in again if requested. Claude combines it
-  with the plugin's matching endpoint; do not add another entry.
-- **Use the bundled OAuth connection:** sign in to the intended Publora account
-  through the plugin, verify it is the account you want, then remove only the old
-  manual server entry from the scope where it was configured. Do not delete
-  credentials or disconnect social accounts as part of this cleanup.
-
-Restart the session and check that only one Publora connection remains.
+If you connected Publora to Claude before, you may now have two Publora
+connections. Keep the one signed in to the account you want and remove the
+other. There is no need to delete credentials or disconnect social accounts.
 
 The free Starter plan covers every platform except X. Current limits and pricing: [publora.com/pricing](https://publora.com/pricing).
 
@@ -138,7 +112,7 @@ Instagram's Graph API takes JPEG only, requires a Business account, and refuses 
 Yes. `update_post` patches `content`, `platforms`, `scheduledTime` and `platformSettings` on a draft or scheduled post, so a typo no longer means deleting and recreating.
 
 **How do I update these skills?**
-Update the plugin from the marketplace you installed it from.
+Update the plugin to its latest version.
 What changed is listed in [CHANGELOG.md](https://github.com/publora/skills/blob/main/CHANGELOG.md) and on the [Releases](https://github.com/publora/skills/releases) page.
 
 ## Contributing

@@ -35,8 +35,10 @@ dropped, and no marker is left in either package. Agents read the raw Markdown,
 HTML comments included, so a Claude-only block in a root file should carry the
 note on its opening line.
 
-The script fails if an API-key header, a curl call or an `npx` command is still
-in the Claude package after that.
+The script fails if an API-key header, a curl call, an `npx` command or an
+install step (the words the directory's automated review flags, see FORBIDDEN)
+is still in any text file of the Claude package after that, or if its Markdown
+has a code block in a language other than JSON.
 
 Usage: python3 scripts/sync_plugin_packages.py
 """
@@ -83,8 +85,16 @@ OMIT_LINE = "<!-- claude-package:omit-line -->"
 ONLY_OPEN = "<!-- claude-package:only"
 ONLY_CLOSE = "-->"
 # What the Claude package must not contain once the markers are applied.
+# All but the first line follow the directory's "Commands in the plugin's text" check:
+# install steps, shell and package-manager commands, variables, settings files,
+# agent files, hook names and Claude Code options.
 FORBIDDEN = re.compile(
-    r"x-publora-key|sk_your_api_key|\bcurl\b|\bnpx\b|api\.publora\.com", re.IGNORECASE
+    r"x-publora-key|sk_your_api_key|\bcurl\b|\bnpx\b|api\.publora\.com"
+    r"|install|\bclaude mcp\b|/plugin\b|\$\{|\$[A-Z_]{2,}"
+    r"|\b(npm|pnpm|yarn|bunx?|pipx?|uvx?|brew|cargo|docker|wget|sudo|chmod)\b|\bgit clone\b"
+    r"|mcp\.json|settings\.json|opencode\.json|claude_desktop_config|config\.toml|\.env\b"
+    r"|\bclaude\.md\b|\bagents\.md\b|sessionstart|--allowedtools",
+    re.IGNORECASE,
 )
 
 
@@ -199,9 +209,7 @@ def finish_claude(dest: Path) -> list[str]:
             continue  # reported below
         where = str(md.relative_to(ROOT)) if md.is_relative_to(ROOT) else str(md)
         md.write_text(for_claude(md.read_text(), where))
-        for n, line in enumerate(md.read_text().splitlines(), 1):
-            if FORBIDDEN.search(line):
-                problems.append(f"{where}:{n}: {line.strip()[:100]}")
+        problems += refused_text(md.read_text(), where)
     for f in sorted(dest.rglob("*")):
         rel = f.relative_to(dest).as_posix()
         if f.is_symlink():
@@ -212,6 +220,24 @@ def finish_claude(dest: Path) -> list[str]:
             problems.append(f"{rel}: file the Claude package does not need")
         elif not is_text(f):
             problems.append(f"{rel}: not text, though its name says it is")
+        elif f.suffix != ".md":
+            problems += refused_text(f.read_text(), rel)
+    return problems
+
+
+def refused_text(text: str, where: str) -> list[str]:
+    """Lines the directory refuses: a FORBIDDEN word, or a code block in a
+    language other than JSON (a shell snippet is a command whatever it runs).
+    Blocks without a language hold example prompts."""
+    problems = []
+    fence = None
+    for n, line in enumerate(text.splitlines(), 1):
+        was, fence = fence, next_fence(line, fence)
+        language = line.strip()[len(fence):].strip().lower() if fence and was is None else ""
+        if FORBIDDEN.search(line):
+            problems.append(f"{where}:{n}: {line.strip()[:100]}")
+        elif language not in ("", "json"):
+            problems.append(f"{where}:{n}: code block in a language other than JSON")
     return problems
 
 
@@ -264,9 +290,8 @@ def main() -> int:
             print(f"ERROR: {err}", file=sys.stderr)
             return 1
         if leaks:
-            print("ERROR: the Claude package still mentions an API key, REST "
-                  "or npx, or carries a file it does not need:",
-                  file=sys.stderr)
+            print("ERROR: the Claude package holds text or files the directory "
+                  "refuses:", file=sys.stderr)
             for leak in leaks:
                 print(f"  {leak}", file=sys.stderr)
             return 1
