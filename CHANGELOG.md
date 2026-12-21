@@ -8,6 +8,16 @@ corrected fact.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- **`linkedin_person_lookup`.** The `linkedin-analytics` skill documents the
+  new MCP tool that turns a public LinkedIn profile link into a mention token
+  through the user's own LinkedIn Page, and `linkedin-post` points to it next
+  to `linkedin_list_mentionables`. The README lists 22 personal tools and 53
+  `company_*` tools. API change: publora/publora.com#1237.
+
 ## [1.1.5] - 2026-12-16
 
 ### Fixed
